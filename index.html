@@ -396,6 +396,26 @@
   .drawer-f { padding: 16px 26px; background: #f8fafd; align-items: center; }
   .drawer .field > span { font-size: 12px; font-weight: 550; }
   .drawer .preview { background: #f8fafd; border: 1px solid var(--line); border-radius: 8px; }
+  /* Dropdown "Buat transaksi". */
+  .quick-menu { position: fixed; z-index: 60; min-width: 240px; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px #2135572b; display: flex; flex-direction: column; }
+  .quick-menu .qm-sec { padding: 8px 10px 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .quick-menu button { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 0; background: none; border-radius: 7px; font: inherit; font-size: 13px; color: var(--fg); text-align: left; cursor: pointer; }
+  .quick-menu button:hover, .quick-menu button:focus-visible { background: #f1f6ff; color: var(--acc); outline: none; }
+  .quick-menu .ic { width: 16px; height: 16px; color: var(--muted); }
+  /* Halaman formulir transaksi (di area utama, gaya Mekari Jurnal). */
+  .form-page { display: flex; flex-direction: column; gap: 14px; }
+  .form-page-bar { margin-top: -6px; }
+  .form-page-card { padding: 0; }
+  .form-page-b { padding: 26px 28px; }
+  .form-page-b .seg { display: flex; }
+  .form-page-b table.t .input { min-width: 0; }
+  .form-page .field > span { font-size: 12px; font-weight: 550; }
+  .form-page .preview { background: #f8fafd; border: 1px solid var(--line); border-radius: 8px; }
+  .form-page-f { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap;
+    padding: 14px 20px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 -6px 20px #2135570f; }
+  @media (min-width: 1101px) {
+    .form-page-b .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 20px; }
+  }
   .form-guidance { display: flex; gap: 11px; padding: 12px 14px; margin-bottom: 22px; background: #f1f6ff; border: 1px solid #dde9ff; border-radius: 7px; color: #53709e; font-size: 11px; line-height: 1.7; }
   .form-guidance .ic { color: var(--acc); margin-top: 2px; }
   .form-guidance strong { display: block; font-weight: 600; color: #315b9c; }
@@ -481,6 +501,13 @@
     .tabbar button { font-weight: 550; }
     .tabbar button.fab .ti { border-radius: 50%; box-shadow: 0 4px 12px #2563eb33; }
   }
+  @media (max-width: 760px) {
+    .form-page-open .tabbar { display: none; }
+    .form-page-open .main { padding-bottom: 0; }
+    .form-page-b { padding: 18px 16px; }
+    .form-page-f { border-radius: 0; margin: 0 -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+    .form-page-f .btn { flex: 1; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   }
@@ -500,7 +527,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="cdcb0c1-dc3c31fb";</script>
+  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="7da3594-0336267d";</script>
 </head>
 <body>
   <div class="bar-loader" id="loader"></div>
@@ -533,7 +560,7 @@
           <div class="auth-help" id="loginHelp"></div>
         </form>
       </div>
-      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.10.0</div>
+      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.11.0</div>
     </section>
   </div>
 
@@ -623,7 +650,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     down: 'M12 4v12m0 0-5-5m5 5 5-5M5 20h14', clip: 'M21 11.5 12.5 20a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L10.2 17.7a1.7 1.7 0 0 1-2.4-2.4L15.5 7.6',
     eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
     eyeOff: 'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6',
-    arrowRight: 'M5 12h14m-6-6 6 6-6 6', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4', lock: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
+    arrowRight: 'M5 12h14m-6-6 6 6-6 6', arrowLeft: 'M19 12H5m6-6-6 6 6 6', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4', lock: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
     wallet: 'M3 7h18v13H3zM3 7l3-4h12l3 4M16 13.5h.01', coins: 'M8 6c0-1.7 2.7-3 6-3s6 1.3 6 3-2.7 3-6 3-6-1.3-6-3zm0 0v4c0 1.7 2.7 3 6 3s6-1.3 6-3V6M4 12c0-1.7 2.7-3 6-3M4 12v4c0 1.7 2.7 3 6 3s6-1.3 6-3v-1M4 12c0 1.7 2.7 3 6 3',
     receipt: 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6', trend: 'M3 17l6-6 4 4 8-8M15 7h6v6', building: 'M4 21V5l8-3 8 3v16M9 21v-5h6v5M8 9h.01M12 9h.01M16 9h.01M8 13h.01M12 13h.01M16 13h.01',
     more: 'M5 12h.01M12 12h.01M19 12h.01', pen: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4', book: 'M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3zM18 20h2V7'
@@ -740,6 +767,49 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     if (drawerReturnFocus && drawerReturnFocus.isConnected) drawerReturnFocus.focus();
     drawerReturnFocus = null;
   }
+
+  /* Halaman formulir transaksi di area utama (bukan drawer samping). Kembali / pindah menu memeriksa perubahan belum disimpan. */
+  var page = null;
+  function openPage(title, bodyHtml, footHtml, opts) {
+    opts = opts || {};
+    closeDrawer(true);
+    var back = opts.back && NAV.some(function (x) { return x.id === opts.back; }) ? opts.back : S.view;
+    var n = NAV.filter(function (x) { return x.id === back; })[0] || NAV[0];
+    if (page && page.observer) page.observer.disconnect();
+    page = { back: n.id, guard: null, busy: false, isDirty: null, observer: null };
+    S.view = n.id;
+    try { history.replaceState(null, '', '#' + n.id); } catch (e) { /* abaikan */ }
+    $$('#side a.nv').forEach(function (a) { var on = a.dataset.view === n.id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $('#viewTitle').textContent = title;
+    $('#viewEyebrow').textContent = 'Workspace / ' + n.sec + ' / ' + n.label;
+    $('#viewDescription').textContent = opts.description || '';
+    document.body.classList.add('form-page-open');
+    var v = $('#view');
+    v.innerHTML = '<div class="form-page"><div class="form-page-bar no-print"><button class="btn ghost sm" type="button" data-page-back>' + icon('arrowLeft') + 'Kembali ke ' + esc(n.label) + '</button></div>' +
+      '<section class="card form-page-card" aria-label="' + esc(title) + '"><div class="form-page-b">' + bodyHtml + '</div></section>' +
+      (footHtml ? '<div class="form-page-f">' + footHtml + '</div>' : '') + '</div>';
+    $('[data-page-back]', v).onclick = function () { closePage(); };
+    var d = $('.form-page-b', v);
+    labelLineInputs(d);
+    page.observer = new MutationObserver(function () { labelLineInputs(d); });
+    page.observer.observe(d, { childList: true, subtree: true });
+    window.scrollTo(0, 0);
+    var first = $('input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)', d);
+    if (first) first.focus({ preventScroll: true });
+    return d;
+  }
+  /** Tutup halaman formulir. then: lanjutan (mis. pindah menu); tanpa then kembali ke daftar asal. */
+  function closePage(force, then) {
+    if (!page) { if (then) then(); return; }
+    if (!force && page.busy) return;
+    if (!force && page.guard) { page.guard(function () { closePage(true, then); }); return; }
+    var back = page.back;
+    if (page.observer) page.observer.disconnect();
+    page = null;
+    document.body.classList.remove('form-page-open');
+    if (then) then(); else go(back);
+  }
+  window.addEventListener('beforeunload', function (e) { if (page && page.isDirty && page.isDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
   /** Dialog konfirmasi. opts: {title, message, confirm, danger, reason (label), reasonRequired} → Promise<{reason}|null> */
   function ask(opts) {
@@ -960,7 +1030,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       return '<button data-tab="' + t[0] + '" class="' + (t[0] === '__add' ? 'fab' : '') + '"><span class="ti">' + icon(t[2]) + '</span>' + esc(t[1]) + '</button>';
     }).join('');
     $$('#tabbar button').forEach(function (b) { b.onclick = function () {
-      if (b.dataset.tab === '__add') openQuickMenu();
+      if (b.dataset.tab === '__add') openQuickMenu(b);
       else if (b.dataset.tab === '__more') document.body.classList.add('nav-open');
       else go(b.dataset.tab);
     }; });
@@ -972,7 +1042,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     $('#pageDate').textContent = fdate(today());
     $('#menuSearch').onclick = openNavigationSearch;
     $('#topCreate').classList.toggle('hidden', !canInput());
-    $('#topCreate').onclick = openQuickMenu;
+    $('#topCreate').onclick = function (e) { e.stopPropagation(); openQuickMenu(this); };
     var env = S.boot.app.environment;
     ['#envBadge', '#envBadgeM'].forEach(function (id) { $(id).textContent = env; $(id).classList.toggle('hidden', env === 'PRODUCTION'); });
     if (!shellBound) {
@@ -988,6 +1058,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
 
   var VIEWS = {};
   function go(view, params) {
+    if (page) { closePage(false, function () { go(view, params); }); return; }
     var n = NAV.filter(function (x) { return x.id === view; })[0];
     if (!n || !allowed(n.level)) { view = 'dashboard'; n = NAV[0]; }
     S.view = view;
@@ -1151,7 +1222,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         '</div><div id="dashBody">' + skeleton(8) + '</div></div>';
       $('#dashRefresh', el).onclick = render;
       var dashboardTarget = $('#dashBody', el);
-      $$('[data-q]', el).forEach(function (b) { b.onclick = function () { var q = b.dataset.q; if (q === 'SALES') openSalesForm(); else if (q === 'EXPENSE') openExpenseForm(); else openQuickMenu(); }; });
+      $$('[data-q]', el).forEach(function (b) { b.onclick = function () { var q = b.dataset.q; if (q === 'SALES') openSalesForm(); else if (q === 'EXPENSE') openExpenseForm(); else openQuickMenu(b); }; });
       call('dashboard.get', { preset: 'CUSTOM', from: r.from, to: r.to }).then(function (d) {
         if (!dashboardTarget.isConnected) return;
         var k = d.kpi, labels = d.trend.map(function (t) { return mshort(t.period); });
@@ -1206,7 +1277,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
           partyList('Piutang Belum Lunas', d.receivables, 'sales') + partyList('Utang Belum Dibayar', d.payables, 'purchases') + '</div>';
         dashboardTarget.innerHTML = html;
         $$('[data-q]', el).forEach(function (b) { b.onclick = function () {
-          var q = b.dataset.q; if (q === 'SALES') openSalesForm(); else if (q === 'PURCHASE') openPurchaseForm(); else if (q === 'EXPENSE') openExpenseForm(); else openQuickMenu();
+          var q = b.dataset.q; if (q === 'SALES') openSalesForm(); else if (q === 'PURCHASE') openPurchaseForm(); else if (q === 'EXPENSE') openExpenseForm(); else openQuickMenu(b);
         }; });
         $$('[data-doc]', el).forEach(function (tr) { tr.onclick = function () { var p = tr.dataset.doc.split('|'); openDocDetail(p[0], p[1]); }; });
         $$('[data-go]', el).forEach(function (tr) { tr.onclick = function () {
@@ -1668,24 +1739,26 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     var state = { id: existing ? existing.id : null, rowVersion: existing ? existing.rowVersion : null, idemKey: uuid(), busy: false };
     var postBtn = canPost(type) ? '<button class="btn primary" id="dfPost">Simpan &amp; Posting</button>' : '';
     var guidance = '<div class="form-guidance">' + icon('receipt') + '<div><strong>' + (existing ? 'Ubah draft transaksi' : 'Buat dokumen transaksi') + '</strong>Isi data bertanda *. Simpan sebagai draft untuk ditinjau, atau posting untuk mencatat ke pembukuan.</div></div>';
-    var d = openDrawer(title, guidance + bodyHtml, '<div class="err-text" id="dfErr" role="alert" style="flex-basis:100%"></div>' +
+    var d = openPage(title, guidance + bodyHtml, '<div class="err-text" id="dfErr" role="alert" style="flex-basis:100%"></div>' +
       (canPost(type) ? '' : '<span class="muted small" style="margin-right:auto">Draft akan diposting oleh Admin / Staf Keuangan.</span>') +
-      '<button class="btn" id="dfDraft">Simpan Draft</button>' + postBtn);
-    var f = d.parentNode;
+      '<button class="btn" type="button" data-page-cancel>Batal</button><button class="btn" id="dfDraft">Simpan Draft</button>' + postBtn, { back: DOC_UI[type].view });
+    var f = d.closest('.form-page');
     var dirty = false, confirmingClose = false;
+    $('[data-page-cancel]', f).onclick = function () { closePage(); };
     d.addEventListener('input', function () { dirty = true; });
     d.addEventListener('change', function () { dirty = true; });
     d.addEventListener('click', function (e) { if (e.target.closest('[data-rm], [data-rma], #sfAdd, #pfAdd, #jlAdd, #jlBal, #alAdd, #alAll')) dirty = true; });
-    $('#overlay').closeGuard = function () {
+    page.isDirty = function () { return dirty; };
+    page.guard = function (proceed) {
       if (state.busy || confirmingClose) return;
-      if (!dirty) { closeDrawer(true); return; }
+      if (!dirty) { proceed(); return; }
       confirmingClose = true;
-      ask({ title: 'Tutup tanpa menyimpan?', message: 'Perubahan pada formulir ini belum disimpan. Anda dapat kembali untuk menyimpannya sebagai draft.', confirm: 'Tutup formulir', danger: true }).then(function (result) {
-        confirmingClose = false; if (result) closeDrawer(true);
+      ask({ title: 'Tinggalkan tanpa menyimpan?', message: 'Perubahan pada formulir ini belum disimpan. Anda dapat tetap di halaman ini untuk menyimpannya sebagai draft.', confirm: 'Tinggalkan halaman', danger: true }).then(function (result) {
+        confirmingClose = false; if (result) proceed();
       });
     };
     function setBusy(b) {
-      state.busy = b; var ov = $('#overlay'); if (b) ov.dataset.busy = '1'; else delete ov.dataset.busy;
+      state.busy = b; if (page) page.busy = b;
       ['#dfDraft', '#dfPost'].forEach(function (s) { var x = $(s, f); if (x) { x.disabled = b; x.classList.toggle('busy', b); } });
     }
     function submit(post, extra) {
@@ -1702,13 +1775,12 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         if (!post) return { draft: true, no: s.no };
         return call('doc.post', Object.assign({ type: type, id: s.id, idemKey: state.idemKey }, extra || {}), { write: true });
       }).then(function (r) {
-        setBusy(false); closeDrawer(true);
+        setBusy(false); S.opts = null; closePage(true);
         toast(r.draft ? 'Draft ' + r.no + ' disimpan.' : (r.duplicateSubmission ? 'Sudah tercatat sebelumnya.' : (r.no || state.no) + ' berhasil diposting.'), 'ok');
-        S.opts = null; refreshView();
       }).catch(function (e) {
         setBusy(false);
         if (e.code === 'POSTING_COMMITTED') {
-          closeDrawer(true); toast(e.message, 'warn'); S.opts = null; refreshView(); return;
+          S.opts = null; closePage(true); toast(e.message, 'warn'); return;
         }
         if (e.code === 'CONFIRM_REQUIRED') {
           ask({ title: 'Kemungkinan duplikat', message: e.message, confirm: 'Tetap posting' }).then(function (okk) { if (okk) submit(true, { confirmDuplicate: true }); });
@@ -1970,7 +2042,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         h += '<div class="field full"><span>Lampiran</span><div id="kfAtt"></div></div><div class="full card-b" style="background:#fcfbf8;border-radius:12px" id="kfSum"></div></div>';
         root.innerHTML = h;
         bindMoney(root); attachWidget($('#kfAtt', root), att);
-        $$('[data-pt]', root).forEach(function (b) { b.onclick = function () { read(); v.paymentType = b.dataset.pt; applied = {}; outstanding = []; draw(); $('.drawer-h h2', d.parentNode).textContent = types[v.paymentType]; }; });
+        $$('[data-pt]', root).forEach(function (b) { b.onclick = function () { read(); v.paymentType = b.dataset.pt; applied = {}; outstanding = []; draw(); $('#viewTitle').textContent = types[v.paymentType]; }; });
         var partySel = $('[name=partyId]', root) || $('[name=marketplaceId]', root);
         if (partySel) {
           partySel.onchange = function () {
@@ -2296,16 +2368,43 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     }).catch(fail);
   }
 
-  /** Menu cepat "Catat" (navigasi bawah HP & dashboard). */
-  function openQuickMenu() {
-    var items = [['SALES', 'Penjualan', 'receipt'], ['EXPENSE', 'Biaya', 'cf'], ['CASH_IN', 'Kas Masuk', 'down'], ['CASH_OUT', 'Kas Keluar', 'logout'], ['TRANSFER', 'Transfer', 'cf'], ['PURCHASE', 'Pembelian', 'asset']];
-    var d = openDrawer('Catat transaksi', '<div class="grid g2">' + items.map(function (x) {
-      return '<button class="btn" style="height:64px;justify-content:flex-start;gap:12px" data-q="' + x[0] + '">' + icon(x[2]) + esc(x[1]) + '</button>'; }).join('') + '</div>');
-    $$('[data-q]', d).forEach(function (b) { b.onclick = function () {
-      var q = b.dataset.q;
+  /** Menu cepat "Buat transaksi": dropdown di bawah/atas tombol pemicu (bukan panel samping). */
+  var quickMenuEl = null;
+  function closeQuickMenu() {
+    if (!quickMenuEl) return;
+    quickMenuEl.remove(); quickMenuEl = null;
+    document.removeEventListener('mousedown', quickMenuOutside, true);
+    document.removeEventListener('keydown', quickMenuKey, true);
+  }
+  function quickMenuOutside(e) { if (quickMenuEl && !quickMenuEl.contains(e.target)) closeQuickMenu(); }
+  function quickMenuKey(e) { if (e.key === 'Escape') { e.stopPropagation(); closeQuickMenu(); } }
+  function openQuickMenu(anchor) {
+    if (quickMenuEl) { closeQuickMenu(); return; }
+    var groups = [
+      ['Penjualan & Pembelian', [['SALES', 'Penjualan', 'receipt'], ['PURCHASE', 'Pembelian', 'asset'], ['EXPENSE', 'Biaya', 'trx']]],
+      ['Kas & Bank', [['CASH_IN', 'Kas Masuk', 'down'], ['CASH_OUT', 'Kas Keluar', 'logout'], ['TRANSFER', 'Transfer Antar Rekening', 'cf'],
+        ['RECEIVE_PAYMENT', 'Terima Pembayaran', 'wallet'], ['PAY_SUPPLIER', 'Bayar Pemasok', 'coins']]]
+    ];
+    var m = document.createElement('div');
+    m.className = 'quick-menu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Buat transaksi');
+    m.innerHTML = groups.map(function (g) {
+      return '<div class="qm-sec">' + esc(g[0]) + '</div>' + g[1].map(function (x) {
+        return '<button type="button" role="menuitem" data-q="' + x[0] + '">' + icon(x[2]) + '<span>' + esc(x[1]) + '</span></button>'; }).join('');
+    }).join('');
+    document.body.appendChild(m); quickMenuEl = m;
+    var r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { top: 60, bottom: 60, left: window.innerWidth - 16, right: window.innerWidth - 16 };
+    var w = m.offsetWidth, h = m.offsetHeight;
+    var left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+    var top = r.bottom + 6;
+    if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 8); // tombol di bawah layar (HP) → buka ke atas
+    m.style.left = left + 'px'; m.style.top = top + 'px';
+    $$('[data-q]', m).forEach(function (b) { b.onclick = function () {
+      var q = b.dataset.q; closeQuickMenu();
       if (q === 'SALES') openSalesForm(); else if (q === 'EXPENSE') openExpenseForm(); else if (q === 'PURCHASE') openPurchaseForm();
       else openPaymentForm(null, { paymentType: q });
     }; });
+    setTimeout(function () { document.addEventListener('mousedown', quickMenuOutside, true); document.addEventListener('keydown', quickMenuKey, true); }, 0);
+    var first = $('[data-q]', m); if (first) first.focus();
   }
 
   /* ================= LABA RUGI ================= */
@@ -2581,7 +2680,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     if (!canEntry()) return;
     var idemKey = uuid();
     var cats = S.boot.assetCategories;
-    var d = openDrawer('Tambah Aset Tetap', '<div class="form-grid" id="af">' +
+    var d = openPage('Tambah Aset Tetap', '<div class="form-grid" id="af">' +
       '<label class="field full"><span>Nama aset *</span><input class="input" name="name" maxlength="120" placeholder="mis. Laptop Admin Gudang"></label>' +
       '<label class="field"><span>Kategori *</span><select class="input" name="category">' + Object.keys(cats).map(function (k) { return '<option value="' + k + '">' + esc(cats[k]) + '</option>'; }).join('') + '</select></label>' +
       '<label class="field"><span>Tanggal perolehan *</span><input class="input" type="date" name="acquisitionDate" value="' + today() + '"></label>' +
@@ -2594,7 +2693,15 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       '<label class="field"><span>Lokasi</span><input class="input" name="location"></label>' +
       '<label class="field full"><span>Catatan</span><input class="input" name="notes"></label>' +
       '<div class="full preview" id="afPrev"></div></div>',
-      '<div class="err-text" id="afErr" style="flex-basis:100%"></div><button class="btn primary" id="afSave">Simpan &amp; Posting</button>');
+      '<div class="err-text" id="afErr" style="flex-basis:100%"></div><button class="btn" type="button" data-page-cancel>Batal</button><button class="btn primary" id="afSave">Simpan &amp; Posting</button>', { back: 'assets' });
+    var f = d.closest('.form-page'), dirty = false;
+    d.addEventListener('input', function () { dirty = true; });
+    page.isDirty = function () { return dirty; };
+    page.guard = function (proceed) {
+      if (!dirty) { proceed(); return; }
+      ask({ title: 'Tinggalkan tanpa menyimpan?', message: 'Data aset belum disimpan.', confirm: 'Tinggalkan halaman', danger: true }).then(function (r) { if (r) proceed(); });
+    };
+    $('[data-page-cancel]', f).onclick = function () { closePage(); };
     var root = $('#af', d); bindMoney(root);
     var upd = function () {
       $('#afCash', root).classList.toggle('hidden', val(root, 'funding') !== 'CASH');
@@ -2602,14 +2709,14 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       $('#afPrev', root).innerHTML = cost && life ? 'Penyusutan per bulan: <b>' + rp(Math.floor(Math.max(cost - res, 0) / life)) + '</b> selama ' + life + ' bulan (bulan terakhir menyesuaikan pembulatan).' : 'Isi harga dan umur manfaat untuk melihat penyusutan bulanan.';
     };
     root.addEventListener('input', upd); root.addEventListener('change', upd); upd();
-    var btn = $('#afSave', d.parentNode);
+    var btn = $('#afSave', f);
     btn.onclick = function () {
-      btn.disabled = true; $('#afErr', d.parentNode).textContent = '';
+      btn.disabled = true; page.busy = true; $('#afErr', f).textContent = '';
       call('asset.create', { name: val(root, 'name'), category: val(root, 'category'), acquisitionDate: val(root, 'acquisitionDate'), cost: moneyVal(root, 'cost'),
         lifeMonths: +val(root, 'lifeMonths'), residual: moneyVal(root, 'residual'), funding: val(root, 'funding'), cashAccount: val(root, 'cashAccount'),
         reference: val(root, 'reference'), location: val(root, 'location'), notes: val(root, 'notes'), idemKey: idemKey }, { write: true }).then(function (r) {
-        closeDrawer(); toast('Aset ' + r.assetCode + ' dicatat.', 'ok'); refreshView();
-      }).catch(function (e) { btn.disabled = false; $('#afErr', d.parentNode).textContent = e.message; });
+        closePage(true); toast('Aset ' + r.assetCode + ' dicatat.', 'ok');
+      }).catch(function (e) { btn.disabled = false; if (page) page.busy = false; $('#afErr', f).textContent = e.message; });
     };
   }
 
