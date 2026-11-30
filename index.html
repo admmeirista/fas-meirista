@@ -419,6 +419,64 @@
   .form-guidance { display: flex; gap: 11px; padding: 12px 14px; margin-bottom: 22px; background: #f1f6ff; border: 1px solid #dde9ff; border-radius: 7px; color: #53709e; font-size: 11px; line-height: 1.7; }
   .form-guidance .ic { color: var(--acc); margin-top: 2px; }
   .form-guidance strong { display: block; font-weight: 600; color: #315b9c; }
+  /* Shared document layout: party/date/reference, details, supporting files and totals. */
+  .transaction-form { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+  .tx-section { border-bottom: 1px solid var(--line); padding-bottom: 26px; min-width: 0; }
+  .tx-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .transaction-form h2 { margin: 0; font-size: 14px; font-weight: 650; color: var(--fg); }
+  .tx-section-heading > span { font-size: 11px; color: var(--muted); }
+  .tx-header-grid, .tx-expense-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .transaction-form .field { min-width: 0; gap: 7px; }
+  .transaction-form .input { width: 100%; }
+  .transaction-form .field .hint { font-weight: 400; line-height: 1.6; }
+  .tx-expense-grid .full { grid-column: 1 / -1; }
+  .tx-detail { min-width: 0; }
+  .tx-detail table.lines { width: 100%; table-layout: fixed; }
+  .tx-detail table.lines th:first-child { width: 34%; }
+  .tx-detail table.lines th:last-child { width: 40px; }
+  .tx-detail table.lines th, .tx-detail table.lines td { padding-left: 8px; padding-right: 8px; }
+  .tx-detail table.lines th { background: #f7f9fc; text-transform: none; letter-spacing: 0; font-size: 11px; }
+  .tx-detail table.lines td[data-tot] { white-space: nowrap; font-weight: 600; font-size: 12px; }
+  .tx-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 370px); gap: 40px; align-items: start; }
+  .tx-support { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .tx-support .tx-section-heading { margin-bottom: 0; }
+  .tx-support textarea { resize: vertical; min-height: 88px; }
+  .tx-support input[type=file] { width: 100%; padding: 18px 14px; border: 1px dashed #c8d5e7; border-radius: 8px; background: #fafcff; font: inherit; font-size: 11px; }
+  .tx-support input[type=file]::file-selector-button { border: 1px solid #d5dfed; background: white; border-radius: 5px; padding: 7px 10px; margin-right: 10px; color: var(--acc); font: inherit; cursor: pointer; }
+  .tx-summary { background: #f8fafd; border: 1px solid var(--line); border-radius: 8px; padding: 20px; min-width: 0; }
+  .tx-summary > h2 { margin-bottom: 18px; }
+  .tx-adjustments { display: flex; flex-direction: column; gap: 12px; }
+  .tx-adjustments:empty { display: none; }
+  .tx-adjustments:empty + .tx-total { border-top: 0; margin-top: 0; padding-top: 0; }
+  .tx-adjustments > .field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 120px); align-items: center; gap: 12px; }
+  .tx-adjustments .input { text-align: right; background: white; }
+  .tx-total { padding: 16px 0 0; margin-top: 16px; border-top: 1px solid var(--line); }
+  .tx-total .row:last-child .num { color: var(--acc); font-size: 19px; }
+  .tx-cost-hint { margin: 14px 0 0; line-height: 1.6; }
+  .tx-journal { border-top: 1px solid var(--line); padding-top: 18px; }
+  .tx-journal > summary { color: var(--acc); font-size: 12px; font-weight: 550; cursor: pointer; padding: 4px 0; }
+  .tx-journal .preview { margin-top: 12px; }
+  @media (min-width: 761px) { .tx-header-grid > .field { min-height: 100px; } }
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .tx-header-grid, .tx-expense-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tx-bottom { grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 24px; }
+    .tx-detail { overflow-x: auto; }
+    .tx-detail table.lines { min-width: 640px; }
+  }
+  @media (max-width: 760px) {
+    .transaction-form { gap: 22px; }
+    .tx-header-grid, .tx-expense-grid, .tx-bottom { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .tx-section-heading { align-items: flex-start; flex-direction: column; gap: 6px; }
+    .tx-section { padding-bottom: 22px; }
+    .tx-summary { padding: 18px 14px; }
+    .tx-detail table.lines, .tx-detail table.lines tbody { display: block; }
+    .tx-detail table.lines tr { position: relative; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px 0; }
+    .tx-detail table.lines td { padding: 0; min-width: 0; }
+    .tx-detail table.lines td:first-child { padding-right: 38px; }
+    .tx-detail table.lines td.hide-m { display: block !important; }
+    .tx-detail table.lines td:last-child { position: absolute; right: 0; top: 32px; }
+    .tx-detail table.lines td[data-tot] { align-self: end; padding: 10px 0; }
+  }
   .navigation-results { margin-top: 18px; }
   .navigation-result { width: 100%; display: flex; align-items: center; gap: 13px; text-align: left; border: 0; background: #fff; border-radius: 7px; padding: 14px 12px; cursor: pointer; }
   .navigation-result:hover { background: var(--acc-soft); }
@@ -527,7 +585,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="a63c5e3-6b868254";</script>
+  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="5c1c97c-11d0aa6f";</script>
 </head>
 <body>
   <div class="bar-loader" id="loader"></div>
@@ -560,7 +618,7 @@
           <div class="auth-help" id="loginHelp"></div>
         </form>
       </div>
-      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.11.1</div>
+      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.11.2</div>
     </section>
   </div>
 
@@ -1768,14 +1826,80 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
   }
 
   /* ---------- Rangka form dokumen: simpan draft / simpan & posting ---------- */
+  function transactionLayout(type, host) {
+    var prefix = { SALES: 'sf', PURCHASE: 'pf', EXPENSE: 'ef' }[type];
+    if (!prefix) return;
+    var root = $('#' + prefix, host), fields = {};
+    $$('[name]', root).forEach(function (input) { fields[input.name] = input.closest('.field'); });
+    var items = $('#' + prefix + 'Lines', root);
+    var itemBlock = items ? items.parentNode : null;
+    var summary = $('#' + prefix + 'Sum', root), preview = $('#' + prefix + 'Prev', root);
+    var attachment = $('#' + prefix + 'Att', root).closest('.field');
+    var oldFields = Array.prototype.slice.call(root.children);
+    root.className = 'transaction-form';
+    root.innerHTML = '<section class="tx-section"><div class="tx-section-heading"><h2>Informasi transaksi</h2><span>Field bertanda * wajib diisi</span></div><div class="tx-header-grid"></div></section>' +
+      '<section class="tx-section"><div class="tx-section-heading"><h2>Rincian transaksi</h2></div><div class="tx-detail"></div></section>' +
+      '<div class="tx-bottom"><section class="tx-support"><div class="tx-section-heading"><h2>Catatan &amp; lampiran</h2></div></section>' +
+      '<section class="tx-summary" aria-label="Ringkasan transaksi"><h2>Ringkasan transaksi</h2><div class="tx-adjustments"></div></section></div>';
+    function move(name, target) {
+      if (!fields[name]) return;
+      fields[name].classList.remove('full'); target.appendChild(fields[name]);
+      var control = $('[name="' + name + '"]', fields[name]);
+      var label = fields[name].querySelector('span');
+      var hint = $('.hint', fields[name]);
+      if (hint) fields[name].appendChild(hint);
+      if (name === 'date') label.textContent = 'Tanggal transaksi *';
+      if (name === 'paymentAccount') {
+        label.textContent = type === 'SALES' ? 'Akun penerimaan *' : 'Akun pembayaran *';
+        if (!hint) {
+          hint = document.createElement('span'); hint.className = 'hint';
+          hint.textContent = 'Pilih kas/bank untuk pembayaran langsung, atau akun utang bila belum dibayar.';
+          fields[name].appendChild(hint);
+        }
+      }
+      if (control && control.tagName === 'SELECT' && !control.getAttribute('aria-label')) {
+        control.setAttribute('aria-label', name === 'customerId' ? 'Pelanggan' : name === 'supplierId' ? 'Pemasok' : label.textContent.trim());
+      }
+    }
+    var header = $('.tx-header-grid', root), detail = $('.tx-detail', root), support = $('.tx-support', root), totals = $('.tx-summary', root);
+    [type === 'SALES' ? 'customerId' : 'supplierId', 'date', 'reference', 'paymentAccount', 'marketplaceId', 'marketplaceOrderId', 'supplierInvoice'].forEach(function (name) { move(name, header); });
+    if (itemBlock) detail.appendChild(itemBlock);
+    else {
+      detail.classList.add('tx-expense-grid');
+      ['category', 'expenseAccount', 'amount', 'description'].forEach(function (name) { move(name, detail); });
+      fields.description.classList.add('full');
+    }
+    move('notes', support); support.appendChild(attachment);
+    var addSupplier = $('#pfNewSup', root);
+    if (addSupplier) { addSupplier.setAttribute('aria-label', 'Pemasok baru'); addSupplier.title = 'Pemasok baru'; }
+    ['discount', 'shippingIncome', 'shippingCost', 'tax', 'marketplaceFee', 'otherFee'].forEach(function (name) { move(name, $('.tx-adjustments', root)); });
+    if (!summary) { summary = document.createElement('div'); summary.id = prefix + 'Sum'; }
+    summary.className = 'tx-total'; summary.removeAttribute('style'); totals.appendChild(summary);
+    if (type === 'PURCHASE') {
+      var hint = document.createElement('p'); hint.className = 'hint tx-cost-hint';
+      hint.textContent = 'Ongkir dan diskon faktur dialokasikan ke harga perolehan barang secara proporsional.';
+      totals.appendChild(hint);
+    }
+    if (preview) {
+      var disclosure = document.createElement('details'); disclosure.className = 'tx-journal';
+      disclosure.innerHTML = '<summary>Lihat pratinjau jurnal</summary>';
+      disclosure.appendChild(preview); root.appendChild(disclosure);
+    }
+    // Keep future input fields visible until assigned to a section.
+    oldFields.forEach(function (field) { if (!root.contains(field) && field.querySelector('[name]')) detail.appendChild(field); });
+    var first = $('select, input, textarea', root);
+    if (first) first.focus({ preventScroll: true });
+  }
   function docForm(type, existing, title, bodyHtml, api) {
     var state = { id: existing ? existing.id : null, rowVersion: existing ? existing.rowVersion : null, idemKey: uuid(), busy: false };
     var postBtn = canPost(type) ? '<button class="btn primary" id="dfPost">Simpan &amp; Posting</button>' : '';
     var guidance = '<div class="form-guidance">' + icon('receipt') + '<div><strong>' + (existing ? 'Ubah draft transaksi' : 'Buat dokumen transaksi') + '</strong>Isi data bertanda *. Simpan sebagai draft untuk ditinjau, atau posting untuk mencatat ke pembukuan.</div></div>';
+    if (['SALES', 'PURCHASE', 'EXPENSE'].indexOf(type) !== -1) guidance = '';
     var d = openPage(title, guidance + bodyHtml, '<div class="err-text" id="dfErr" role="alert" style="flex-basis:100%"></div>' +
       (canPost(type) ? '' : '<span class="muted small" style="margin-right:auto">Draft akan diposting oleh Admin / Staf Keuangan.</span>') +
       '<button class="btn" type="button" data-page-cancel>Batal</button><button class="btn" id="dfDraft">Simpan Draft</button>' + postBtn, { back: DOC_UI[type].view });
     var f = d.closest('.form-page');
+    transactionLayout(type, d);
     var dirty = false, confirmingClose = false;
     $('[data-page-cancel]', f).onclick = function () { closePage(); };
     d.addEventListener('input', function () { dirty = true; });
@@ -1872,7 +1996,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         '<label class="field full"><span>Dana diterima di / dicatat sebagai *</span><select class="input" name="paymentAccount">' + options(settleAccounts(['RECEIVABLE']), v.paymentAccount) + '</select><span class="hint">Pilih kas/bank bila sudah dibayar; pilih Piutang bila belum (pelunasan dicatat di Kas &amp; Bank).</span></label>' +
         '<div class="full card-b" style="background:#fcfbf8;border-radius:12px" id="sfSum"></div>' +
         '<label class="field"><span>Referensi</span><input class="input" name="reference" value="' + esc(v.reference) + '"></label>' +
-        '<label class="field"><span>Catatan</span><input class="input" name="notes" value="' + esc(v.notes) + '"></label>' +
+        '<label class="field"><span>Catatan</span><textarea class="input" name="notes" rows="3" placeholder="Tambahkan catatan transaksi…">' + esc(v.notes) + '</textarea></label>' +
         '<div class="field full"><span>Lampiran <span class="hint">PDF/JPG/PNG maks 5 MB</span></span><div id="sfAtt"></div></div>' +
         '<div class="full preview" id="sfPrev"></div></div>';
       var d = docForm('SALES', existing, existing ? 'Ubah Draft ' + existing.no : 'Penjualan Baru', body, { collect: collect });
@@ -1950,7 +2074,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         '<div class="field"><span>Pemasok</span><div class="row" style="flex-wrap:nowrap"><select class="input" name="supplierId">' + optList(o.suppliers, v.supplierId, '— Pilih pemasok —') + '</select>' + (canInput() ? '<button class="btn" type="button" id="pfNewSup">' + icon('plus') + '</button>' : '') + '</div></div>' +
         '<label class="field"><span>No. faktur pemasok</span><input class="input" name="supplierInvoice" value="' + esc(v.supplierInvoice) + '"></label>' +
         '<label class="field"><span>Dibayar dari / dicatat sebagai *</span><select class="input" name="paymentAccount">' + options(settleAccounts(['PAYABLE']), v.paymentAccount) + '</select></label>' +
-        '<div class="full"><table class="t lines" id="pfLines"><thead><tr><th>Barang / akun</th><th class="num" style="width:80px">Qty</th><th class="num" style="width:130px">Harga</th><th class="num hide-m" style="width:110px">Diskon</th><th></th></tr></thead><tbody></tbody></table>' +
+        '<div class="full"><table class="t lines" id="pfLines"><thead><tr><th>Barang / akun</th><th class="num" style="width:80px">Qty</th><th class="num" style="width:130px">Harga</th><th class="num hide-m" style="width:110px">Diskon</th><th class="num hide-m">Total</th><th></th></tr></thead><tbody></tbody></table>' +
         '<button class="btn sm" type="button" id="pfAdd" style="margin-top:8px">' + icon('plus') + 'Tambah baris</button></div>' +
         '<label class="field"><span>Diskon faktur</span><input class="input money" name="discount" value="' + (v.discount ? NF.format(v.discount) : '') + '" placeholder="0"></label>' +
         '<label class="field"><span>Ongkos kirim</span><input class="input money" name="shippingCost" value="' + (v.shippingCost ? NF.format(v.shippingCost) : '') + '" placeholder="0"></label>' +
@@ -1958,7 +2082,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         '<div class="field"><span>&nbsp;</span><div class="small muted">Ongkir &amp; diskon faktur dibebankan ke harga perolehan barang secara proporsional.</div></div>' +
         '<div class="full card-b" style="background:#fcfbf8;border-radius:12px" id="pfSum"></div>' +
         '<label class="field"><span>Referensi</span><input class="input" name="reference" value="' + esc(v.reference) + '"></label>' +
-        '<label class="field"><span>Catatan</span><input class="input" name="notes" value="' + esc(v.notes) + '"></label>' +
+        '<label class="field"><span>Catatan</span><textarea class="input" name="notes" rows="3" placeholder="Tambahkan catatan transaksi…">' + esc(v.notes) + '</textarea></label>' +
         '<div class="field full"><span>Lampiran</span><div id="pfAtt"></div></div></div>';
       var d = docForm('PURCHASE', existing, existing ? 'Ubah Draft ' + existing.no : 'Pembelian Baru', body, { collect: collect });
       var root = $('#pf', d);
@@ -1967,7 +2091,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         $('#pfLines tbody', root).innerHTML = lines.map(function (l, i) {
           return '<tr data-i="' + i + '"><td><select class="input" data-l="item">' + itemOpts(l.item) + '</select></td><td><input class="input money" data-l="qty" value="' + (l.qty || '') + '" placeholder="1"></td>' +
             '<td><input class="input money" data-l="unitCost" value="' + (l.unitCost ? NF.format(l.unitCost) : '') + '"></td><td class="hide-m"><input class="input money" data-l="discount" value="' + (l.discount ? NF.format(l.discount) : '') + '"></td>' +
-            '<td><button class="icon-btn" type="button" data-rm="' + i + '">' + icon('x') + '</button></td></tr>';
+            '<td class="num hide-m" data-tot></td><td><button class="icon-btn" type="button" data-rm="' + i + '">' + icon('x') + '</button></td></tr>';
         }).join('');
         bindMoney(root);
         $$('[data-rm]', root).forEach(function (b) { b.onclick = function () { readLines(); lines.splice(+b.dataset.rm, 1); if (!lines.length) lines.push({}); drawLines(); update(); }; });
@@ -1990,6 +2114,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       }
       function update() {
         var x = collect(), sub = x.lines.reduce(function (s, l) { return s + l.qty * (l.unitCost || 0) - (l.discount || 0); }, 0);
+        $$('#pfLines tbody tr', root).forEach(function (tr, i) { var l = lines[i] || {}; $('[data-tot]', tr).textContent = l.item ? rp((l.qty || 1) * (l.unitCost || 0) - (l.discount || 0)) : ''; });
         $('#pfSum', root).innerHTML = sumRow('Subtotal', sub) + (x.discount ? sumRow('Diskon faktur', -x.discount) : '') + (x.shippingCost ? sumRow('Ongkos kirim', x.shippingCost) : '') + (x.tax ? sumRow('PPN', x.tax) : '') +
           sumRow('Total pembelian', sub - x.discount + x.shippingCost + x.tax, true);
       }
@@ -2025,7 +2150,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
           attachmentIds: att.map(function (a) { return a.id; }) };
       }
       $('[name=category]', root).onchange = function () { var c = cats.filter(function (x) { return x[0] === val(root, 'category'); })[0]; if (c) $('[name=expenseAccount]', root).value = c[2]; update(); };
-      function update() { var x = collect(); $('#efPrev', root).innerHTML = previewHtml([[x.expenseAccount, x.amount, 0], [x.paymentAccount, 0, x.amount]]); }
+      function update() { var x = collect(); $('#efSum', root).innerHTML = sumRow('Total biaya', x.amount, true); $('#efPrev', root).innerHTML = previewHtml([[x.expenseAccount, x.amount, 0], [x.paymentAccount, 0, x.amount]]); }
       root.addEventListener('input', update); root.addEventListener('change', update);
       bindMoney(root); attachWidget($('#efAtt', root), att); update();
     }).catch(fail);
