@@ -527,7 +527,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="7da3594-0336267d";</script>
+  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="a63c5e3-6b868254";</script>
 </head>
 <body>
   <div class="bar-loader" id="loader"></div>
@@ -560,7 +560,7 @@
           <div class="auth-help" id="loginHelp"></div>
         </form>
       </div>
-      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.11.0</div>
+      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.11.1</div>
     </section>
   </div>
 
@@ -580,6 +580,7 @@
         <div class="ph">
           <div><div class="eyebrow" id="viewEyebrow">Utama</div><h1 id="viewTitle" tabindex="-1">Dashboard</h1><p class="page-description" id="viewDescription"></p></div>
           <div class="spacer"></div><span class="page-date" id="pageDate"></span>
+          <button class="btn ghost sm" id="refreshData" type="button" title="Ambil data terbaru dari server">Perbarui data</button>
           <span class="env-badge hidden" id="envBadge"></span>
         </div>
         <main id="view"></main>
@@ -659,6 +660,12 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
 
   /* ================= API ================= */
   var loaderCount = 0;
+  // Memory only, scoped to the session. Mutations invalidate every dependent read.
+  var readCache = new Map(), readEpoch = 0, pendingWrites = 0;
+  var FAST_READS = ['dashboard.get', 'doc.list', 'inventory.balance', 'asset.list', 'master.options',
+    'master.coa', 'master.cashBank', 'customer.list', 'supplier.list', 'product.list', 'marketplace.list',
+    'report.pl', 'report.cf', 'report.bs', 'report.tb', 'report.gl', 'report.journals', 'period.list'];
+  function clearReadCache() { readEpoch++; readCache.clear(); S.optsAt = 0; }
   function loading(on) {
     loaderCount += on ? 1 : -1;
     var el = $('#loader');
@@ -682,23 +689,36 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
   /** Panggil API. Permintaan baca identik yang sedang berjalan digabung (dedupe). */
   function call(action, payload, opts) {
     opts = opts || {};
-    var key = action + ':' + JSON.stringify(payload || {});
+    var token = S.token, epoch = readEpoch;
+    var key = token + ':' + epoch + ':' + action + ':' + JSON.stringify(payload || {});
+    var ttl = !opts.write && FAST_READS.indexOf(action) !== -1 ? 15000 : 0;
+    var hit = readCache.get(key);
+    if (ttl && !pendingWrites && hit && hit.until > Date.now()) return Promise.resolve(JSON.parse(hit.json));
     if (!opts.write && S.inflight[key]) return S.inflight[key];
+    if (opts.write) { pendingWrites++; clearReadCache(); }
     if (!opts.silent) loading(true);
     var p = transport({ token: S.token, action: action, payload: payload || {} }).then(function (res) {
       if (!res || !res.ok) {
         var err = (res && res.error) || { code: 'INTERNAL', message: 'Respons tidak valid dari server.' };
-        if (err.code === 'SESSION_EXPIRED') { logoutLocal(err.message); }
+        if (err.code === 'SESSION_EXPIRED' && S.token === token) { logoutLocal(err.message); }
         if (err.code === 'MUST_CHANGE_PASSWORD') { forcePasswordChange(); }
         var e = new Error(err.message); e.code = err.code; throw e;
+      }
+      if (ttl && !pendingWrites && epoch === readEpoch && S.token === token) {
+        if (readCache.size >= 80) readCache.delete(readCache.keys().next().value);
+        readCache.set(key, { json: JSON.stringify(res.data), until: Date.now() + ttl });
       }
       return res.data;
     }, function (e) {
       var x = new Error('Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.'); x.code = 'NETWORK'; x.cause = e; throw x;
     });
     if (!opts.write) S.inflight[key] = p;
-    p.then(function () { delete S.inflight[key]; if (!opts.silent) loading(false); },
-      function () { delete S.inflight[key]; if (!opts.silent) loading(false); });
+    function finished() {
+      if (S.inflight[key] === p) delete S.inflight[key];
+      if (opts.write) { pendingWrites--; clearReadCache(); }
+      if (!opts.silent) loading(false);
+    }
+    p.then(finished, finished);
     return p;
   }
 
@@ -784,7 +804,9 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     $('#viewEyebrow').textContent = 'Workspace / ' + n.sec + ' / ' + n.label;
     $('#viewDescription').textContent = opts.description || '';
     document.body.classList.add('form-page-open');
-    var v = $('#view');
+    $('#refreshData').disabled = true;
+    var oldView = $('#view'), v = oldView.cloneNode(false);
+    oldView.replaceWith(v);
     v.innerHTML = '<div class="form-page"><div class="form-page-bar no-print"><button class="btn ghost sm" type="button" data-page-back>' + icon('arrowLeft') + 'Kembali ke ' + esc(n.label) + '</button></div>' +
       '<section class="card form-page-card" aria-label="' + esc(title) + '"><div class="form-page-b">' + bodyHtml + '</div></section>' +
       (footHtml ? '<div class="form-page-f">' + footHtml + '</div>' : '') + '</div>';
@@ -902,7 +924,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     $('#loginErr').innerHTML = msg ? '<div class="banner ' + (/keluar/.test(msg) ? 'ok' : 'err') + '" style="margin-top:14px">' + esc(msg) + '</div>' : '';
     setTimeout(function () { var u = $('#lgUser'); if (u && !u.value) u.focus(); }, 50);
   }
-  function logoutLocal(msg) { S.token = null; S.user = null; S.boot = null; store.del('mfas_token'); closeDrawer(); document.body.classList.remove('nav-open'); showLogin(msg); }
+  function logoutLocal(msg) { clearReadCache(); S.opts = null; S.token = null; S.user = null; S.boot = null; store.del('mfas_token'); closeDrawer(); document.body.classList.remove('nav-open'); showLogin(msg); }
 
   $('#loginForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -1041,6 +1063,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     $('#companyName').textContent = S.boot.app.company;
     $('#pageDate').textContent = fdate(today());
     $('#menuSearch').onclick = openNavigationSearch;
+    $('#refreshData').onclick = refreshView;
     $('#topCreate').classList.toggle('hidden', !canInput());
     $('#topCreate').onclick = function (e) { e.stopPropagation(); openQuickMenu(this); };
     var env = S.boot.app.environment;
@@ -1062,6 +1085,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     var n = NAV.filter(function (x) { return x.id === view; })[0];
     if (!n || !allowed(n.level)) { view = 'dashboard'; n = NAV[0]; }
     S.view = view;
+    $('#refreshData').disabled = false;
     try { history.replaceState(null, '', '#' + view); } catch (e) { /* abaikan */ }
     $$('#side a.nv').forEach(function (a) {
       var active = a.dataset.view === view;
@@ -1074,11 +1098,13 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     $('#viewTitle').textContent = n.label; $('#viewEyebrow').textContent = 'Workspace / ' + n.sec;
     $('#viewDescription').textContent = VIEW_HELP[view] || 'Kelola dan telusuri data ' + n.label.toLowerCase() + ' perusahaan Anda.';
     $('#viewTitle').focus({ preventScroll: true });
-    $('#view').innerHTML = '';
+    // Detach the previous screen so a slow response cannot overwrite a newer menu.
+    var previousView = $('#view'), nextView = previousView.cloneNode(false);
+    previousView.replaceWith(nextView);
     window.scrollTo(0, 0);
     VIEWS[view]($('#view'), params || {});
   }
-  function refreshView() { if (S.view && VIEWS[S.view]) go(S.view); }
+  function refreshView() { clearReadCache(); if (S.view && VIEWS[S.view]) go(S.view); }
 
   function start() {
     return call('auth.me').then(function (b) {
@@ -1087,6 +1113,8 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       if (b.user.mustChangePassword) { forcePasswordChange(); return; }
       var h = (location.hash || '').replace('#', '');
       go(h || 'dashboard');
+      // Prepare form choices without delaying the first screen.
+      loadOpts().catch(function () {});
     }).catch(function (e) { if (e.code !== 'SESSION_EXPIRED') showLogin(e.message); });
   }
   function reloadBoot() { return call('auth.me', {}, { silent: true }).then(function (b) { S.boot = b; S.user = b.user; }); }
@@ -1309,8 +1337,13 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
   function payBadge(s) { return s ? '<span class="badge ' + PAY_BADGE[s] + '">' + PAY_LABEL[s] + '</span>' : ''; }
 
   function loadOpts(force) {
-    if (S.opts && !force) return Promise.resolve(S.opts);
-    return call('master.options', {}, { silent: true }).then(function (o) { S.opts = o; return o; });
+    if (S.opts && !force && Date.now() - S.optsAt < 15000) return Promise.resolve(S.opts);
+    if (force) clearReadCache();
+    var epoch = readEpoch, token = S.token;
+    return call('master.options', {}, { silent: true }).then(function (o) {
+      if (epoch === readEpoch && token === S.token) { S.opts = o; S.optsAt = Date.now(); }
+      return o;
+    });
   }
   function optList(list, sel, ph, labelFn) {
     return (ph !== undefined ? '<option value="">' + esc(ph) + '</option>' : '') + (list || []).map(function (x) {
