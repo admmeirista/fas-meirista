@@ -601,7 +601,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="8b6eb86-cbec0335";</script>
+  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="96e81a3-5d65601b";</script>
 </head>
 <body>
   <div class="bar-loader" id="loader"></div>
@@ -634,7 +634,7 @@
           <div class="auth-help" id="loginHelp"></div>
         </form>
       </div>
-      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.11.3</div>
+      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.11.4</div>
     </section>
   </div>
 
@@ -3041,9 +3041,9 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         var button = $('#mSync', box), totals = { updated: 0, created: 0, linked: 0, missing: 0 };
         button.disabled = true; button.textContent = 'Menyinkronkan…';
         function nextBatch() {
-          return call('product.syncMaster', r, { write: true }).then(function (x) {
+          return call('product.syncMaster', Object.assign({}, r, { useCachedMaster: totals.updated + totals.created + totals.missing > 0 }), { write: true }).then(function (x) {
             Object.keys(totals).forEach(function (k) { totals[k] += x[k] || 0; });
-            if (x.remaining && box.isConnected) { button.textContent = 'Sinkron: ' + (totals.updated + totals.created) + ' selesai…'; return nextBatch(); }
+            if (x.remaining && box.isConnected) { button.textContent = 'Sinkron: ' + (totals.updated + totals.created) + ' selesai, ' + x.remaining + ' tersisa…'; return nextBatch(); }
             toast((x.remaining ? 'Sinkron dijeda; buka kembali Sinkron Master SKU untuk melanjutkan. ' : 'Sinkron selesai: ') + totals.updated + ' diperbarui, ' + totals.linked + ' ditautkan, ' + totals.created + ' baru, ' + totals.missing + ' hilang dari master.', x.remaining ? 'warn' : 'ok');
             if (box.isConnected) load();
           });
