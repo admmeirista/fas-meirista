@@ -598,6 +598,25 @@
   .product-picker-results [role=option] { padding:9px 10px; border-radius:6px; font-size:13px; line-height:1.4; cursor:pointer; overflow-wrap:anywhere; }
   .product-picker-results [role=option]:hover,.product-picker-results .active { background:#edf3ff; color:#194cbb; }
   .product-picker-count,.product-picker-empty { padding:4px 8px; font-size:12px; color:#64748b; }
+  .transaction-unit { min-width:145px; }
+  .unit-factor { display:flex; align-items:center; gap:6px; margin-top:6px; font-size:10px; color:var(--muted); }
+  .unit-factor .input { width:60px; min-height:30px; padding:5px; }
+  [data-unit-hint] { display:block; margin-top:5px; color:var(--muted); font-size:10px; }
+  .line-subtotal { font-weight:700; white-space:nowrap; }
+  .vat-toggle .row { align-items:center; gap:8px; }
+  .vat-toggle input { accent-color:var(--blue,#2563eb); }
+  @media(max-width:760px) { .transaction-unit { min-width:0; } table.lines td.line-subtotal { grid-column:1/-1; width:100%; } }
+  .tx-detail #sfLines,.tx-detail #pfLines { min-width:860px; }
+  .tx-detail #sfLines th:last-child,.tx-detail #pfLines th:last-child { width:130px; }
+  @media(max-width:760px) {
+    .tx-detail #sfLines,.tx-detail #pfLines { min-width:0; }
+    .tx-detail #sfLines td:last-child,.tx-detail #pfLines td:last-child { position:static; grid-column:1/-1; width:auto; }
+    .tx-detail #sfLines td:nth-last-child(2),.tx-detail #pfLines td:nth-last-child(2) { position:absolute; right:0; top:32px; }
+  }
+  .tx-detail #sfLines th:first-child,.tx-detail #pfLines th:first-child { width:26%; }
+  .tx-adjustments .vat-toggle { display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+  .tx-adjustments .vat-toggle>.row { display:flex; flex-wrap:nowrap; justify-content:flex-start; align-items:center; gap:8px; }
+  @media(max-width:760px) { .transaction-unit .unit-factor { display:block; } .transaction-unit .unit-factor>span { display:block; margin-bottom:4px; white-space:nowrap; } .transaction-unit .unit-factor .input { width:100%; } }
 </style>
 
   <link rel="manifest" href="manifest.webmanifest">
@@ -609,7 +628,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="868b4f1-587cea73";</script>
+  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="b417a3c-7cfb78ff";</script>
 </head>
 <body>
   <div class="bar-loader" id="loader"></div>
@@ -642,7 +661,7 @@
           <div class="auth-help" id="loginHelp"></div>
         </form>
       </div>
-      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.12.0</div>
+      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.13.0</div>
     </section>
   </div>
 
@@ -1055,6 +1074,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     { id: 'import', label: 'Import Shopee', icon: 'upload', level: 'VIEW', sec: 'Transaksi' },
     { id: 'stock', label: 'Stok', icon: 'asset', level: 'VIEW', sec: 'Persediaan' },
     { id: 'adjustments', label: 'Penyesuaian', icon: 'pen', level: 'VIEW', sec: 'Persediaan' },
+    { id: 'vat', label: 'Ringkasan PPN', icon: 'receipt', level: 'VIEW', sec: 'Laporan' },
     { id: 'pl', label: 'Laba Rugi', icon: 'pl', level: 'VIEW', sec: 'Laporan' },
     { id: 'cf', label: 'Arus Kas', icon: 'cf', level: 'VIEW', sec: 'Laporan' },
     { id: 'bs', label: 'Neraca', icon: 'bs', level: 'VIEW', sec: 'Laporan' },
@@ -1175,7 +1195,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       if (active) { a.setAttribute('aria-current', 'page'); var parent = a.closest('details'); if (parent) parent.open = true; }
       else a.removeAttribute('aria-current');
     });
-    var group = { pl: 'pl', cf: 'pl', bs: 'pl', ledger: 'pl', journallist: 'pl', tb: 'pl' }[view] || view;
+    var group = { vat: 'pl', pl: 'pl', cf: 'pl', bs: 'pl', ledger: 'pl', journallist: 'pl', tb: 'pl' }[view] || view;
     $$('#tabbar button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === group); });
     $('#viewTitle').textContent = n.label; $('#viewEyebrow').textContent = 'Workspace / ' + n.sec;
     $('#viewDescription').textContent = VIEW_HELP[view] || 'Kelola dan telusuri data ' + n.label.toLowerCase() + ' perusahaan Anda.';
@@ -1896,7 +1916,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     move('notes', support); support.appendChild(attachment);
     var addSupplier = $('#pfNewSup', root);
     if (addSupplier) { addSupplier.setAttribute('aria-label', 'Pemasok baru'); addSupplier.title = 'Pemasok baru'; }
-    ['discount', 'shippingIncome', 'shippingCost', 'tax', 'marketplaceFee', 'otherFee'].forEach(function (name) { move(name, $('.tx-adjustments', root)); });
+    ['discount', 'shippingIncome', 'shippingCost', 'vatEnabled', 'tax', 'marketplaceFee', 'otherFee'].forEach(function (name) { move(name, $('.tx-adjustments', root)); });
     if (!summary) { summary = document.createElement('div'); summary.id = prefix + 'Sum'; }
     summary.className = 'tx-total'; summary.removeAttribute('style'); totals.appendChild(summary);
     if (type === 'PURCHASE') {
@@ -2002,6 +2022,53 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
   }
 
   /* ---------- Form Penjualan ---------- */
+  function unitCell(line, product, index) {
+    var base = product && product.UNIT || 'PCS';
+    return '<td class="transaction-unit"><input class="input" data-l="unit" aria-label="Satuan baris ' + (index + 1) + '" value="' + esc(line.unit || base) + '" placeholder="PCS / DUS">' +
+      '<label class="unit-factor"><span>Isi / satuan (' + esc(base) + ')</span><input class="input money" data-l="unitFactor" aria-label="Isi per satuan baris ' + (index + 1) + '" value="' + (line.unitFactor === undefined ? 1 : line.unitFactor) + '"></label><small data-unit-hint></small></td>';
+  }
+  function bindUnitPrices(root, products) {
+    $$('tbody tr', root).forEach(function (row) {
+      var factor = $('[data-l=unitFactor]', row), unit = $('[data-l=unit]', row), price = $('[data-l=unitPrice],[data-l=unitCost]', row);
+      if (!factor || !unit || !price) return;
+      var select = $('[data-l=productId],[data-l=item]', row), id = select.value.replace(/^P:/, '');
+      var product = (products || []).filter(function (p) { return p.id === id; })[0];
+      var basePrice = product ? (price.dataset.l === 'unitPrice' ? product.SELLING_PRICE : product.PURCHASE_PRICE) || 0 : 0;
+      factor.dataset.previousFactor = factor.value || '1';
+      function adjustUnitPrice() {
+        var previous = parseMoney(factor.dataset.previousFactor), current = parseMoney(factor.value);
+        if (current < 1) return;
+        if (basePrice && parseMoney(price.value) === basePrice * previous) price.value = NF.format(basePrice * current);
+        factor.dataset.previousFactor = String(current);
+      }
+      factor.addEventListener('input', adjustUnitPrice);
+      unit.addEventListener('input', function () {
+        if (unit.value.trim().toUpperCase() === String(product && product.UNIT || 'PCS').toUpperCase() && parseMoney(factor.value) !== 1) { factor.value = '1'; adjustUnitPrice(); }
+      });
+    });
+  }
+  function updateUnitHints(root, lines, products) {
+    $$('tbody tr', root).forEach(function (tr, i) {
+      var line = lines[i] || {}, id = line.productId || (line.item || '').slice(2);
+      var product = (products || []).filter(function (p) { return p.id === id; })[0];
+      var hint = $('[data-unit-hint]', tr);
+      if (hint) hint.textContent = (line.qty || 0) + ' ' + (line.unit || (product && product.UNIT) || 'PCS') + ' = ' + ((line.qty || 0) * (line.unitFactor || 0)) + ' ' + ((product && product.UNIT) || 'PCS');
+    });
+  }
+  function vatFields(v, type) {
+    var checked = v.vatEnabled === true || (!('vatEnabled' in v) && v.tax > 0);
+    var mode = v.vatMode || (v.tax > 0 && !('vatEnabled' in v) ? 'MANUAL' : 'AUTO11');
+    return '<label class="field vat-toggle"><span>PPN ' + esc(type) + '</span><span class="row"><input type="checkbox" name="vatEnabled"' + (checked ? ' checked' : '') + '> Kenakan PPN 11%</span></label>' +
+      '<label class="field"><span>Nominal PPN ' + esc(type) + '</span><input class="input money" name="tax" data-vat-mode="' + mode + '" data-was-enabled="' + checked + '" value="' + (v.tax ? NF.format(v.tax) : '') + '"' + (mode === 'MANUAL' ? '' : ' readonly') + '><span class="hint">11% × nilai barang setelah diskon; harga belum termasuk PPN. Ongkir tidak termasuk dasar otomatis.</span></label>';
+  }
+  function updateVat(root, values, base) {
+    var input = $('[name=tax]', root);
+    if (input.dataset.wasEnabled !== String(values.vatEnabled)) { input.dataset.vatMode = 'AUTO11'; input.dataset.wasEnabled = String(values.vatEnabled); }
+    var manual = input.dataset.vatMode === 'MANUAL';
+    var tax = values.vatEnabled ? (manual ? values.tax : Math.floor(base * 11 / 100 + 0.5)) : 0;
+    input.readOnly = !manual; input.disabled = !values.vatEnabled; input.value = tax ? NF.format(tax) : '';
+    return tax;
+  }
   function openSalesForm(existing, preset) {
     loadOpts().then(function (o) {
       var v = Object.assign({ date: today(), lines: [{}], paymentAccount: '1110' }, preset || {}, existing ? existing.input : {});
@@ -2011,8 +2078,9 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         '<div class="field"><span>Pelanggan</span><div class="row" style="flex-wrap:nowrap"><select class="input" name="customerId">' + optList(o.customers, v.customerId, '— Umum / tanpa nama —') + '</select>' + (canInput() ? '<button class="btn" type="button" id="sfNewCust" title="Pelanggan baru">' + icon('plus') + '</button>' : '') + '</div></div>' +
         '<label class="field"><span>Marketplace</span><select class="input" name="marketplaceId">' + optList(o.marketplaces, v.marketplaceId, '— Penjualan langsung —') + '</select></label>' +
         '<label class="field" id="sfOrder"><span>No. order marketplace</span><input class="input" name="marketplaceOrderId" value="' + esc(v.marketplaceOrderId) + '"></label>' +
-        '<div class="full"><table class="t lines" id="sfLines"><thead><tr><th>Produk</th><th class="num" style="width:80px">Qty</th><th class="num" style="width:130px">Harga</th><th class="num hide-m" style="width:110px">Diskon</th><th class="num hide-m">Total</th><th></th></tr></thead><tbody></tbody></table>' +
+        '<div class="full"><table class="t lines" id="sfLines"><thead><tr><th>Produk</th><th class="num" style="width:72px">Qty</th><th style="width:150px">Satuan</th><th class="num" style="width:125px">Harga / satuan</th><th class="num" style="width:110px">Diskon</th><th style="width:36px"></th><th class="num" style="width:130px">Subtotal setelah diskon</th></tr></thead><tbody></tbody></table>' +
         '<button class="btn sm" type="button" id="sfAdd" style="margin-top:8px">' + icon('plus') + 'Tambah produk</button></div>' +
+        vatFields(v, 'keluaran') +
         '<label class="field"><span>Diskon faktur</span><input class="input money" name="discount" value="' + (v.discount ? NF.format(v.discount) : '') + '" placeholder="0"></label>' +
         '<label class="field"><span>Ongkir dibayar pembeli</span><input class="input money" name="shippingIncome" value="' + (v.shippingIncome ? NF.format(v.shippingIncome) : '') + '" placeholder="0"></label>' +
         '<label class="field" id="sfFee"><span>Biaya marketplace</span><input class="input money" name="marketplaceFee" value="' + (v.marketplaceFee ? NF.format(v.marketplaceFee) : '') + '" placeholder="0"></label>' +
@@ -2028,29 +2096,34 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       var lines = (v.lines && v.lines.length ? v.lines : [{}]).map(function (l) { return Object.assign({}, l); });
       function drawLines() {
         $('#sfLines tbody', root).innerHTML = lines.map(function (l, i) {
+          var product = o.products.filter(function (p) { return p.id === l.productId; })[0];
           return '<tr data-i="' + i + '"><td><select class="input" data-l="productId">' + optList(o.products, l.productId, 'Pilih produk…', productChoiceLabel) + '</select></td>' +
-            '<td><input class="input money" data-l="qty" value="' + (l.qty || '') + '" placeholder="1"></td><td><input class="input money" data-l="unitPrice" value="' + (l.unitPrice ? NF.format(l.unitPrice) : '') + '"></td>' +
-            '<td class="hide-m"><input class="input money" data-l="discount" value="' + (l.discount ? NF.format(l.discount) : '') + '"></td><td class="num hide-m" data-tot></td>' +
-            '<td><button class="icon-btn" type="button" data-rm="' + i + '">' + icon('x') + '</button></td></tr>';
+            '<td><input class="input money" data-l="qty" value="' + (l.qty || '') + '" placeholder="1"></td>' + unitCell(l, product, i) +
+            '<td><input class="input money" data-l="unitPrice" value="' + (l.unitPrice ? NF.format(l.unitPrice) : '') + '"></td>' +
+            '<td><input class="input money" data-l="discount" value="' + (l.discount ? NF.format(l.discount) : '') + '"></td>' +
+            '<td><button class="icon-btn" type="button" data-rm="' + i + '">' + icon('x') + '</button></td><td class="num line-subtotal" data-tot></td></tr>';
         }).join('');
         bindMoney(root);
         $$('[data-rm]', root).forEach(function (b) { b.onclick = function () { readLines(); lines.splice(+b.dataset.rm, 1); if (!lines.length) lines.push({}); drawLines(); update(); }; });
         $$('[data-l=productId]', root).forEach(function (s) { s.onchange = function () {
           readLines(); var i = +s.closest('tr').dataset.i; var p = o.products.filter(function (x) { return x.id === s.value; })[0];
+          lines[i].unit = p ? p.UNIT || 'PCS' : ''; lines[i].unitFactor = 1;
           if (p && !lines[i].unitPrice) lines[i].unitPrice = p.SELLING_PRICE || 0;
           if (p && !lines[i].qty) lines[i].qty = 1;
           drawLines(); update();
         }; });
         bindProductPickers(root);
+        bindUnitPrices(root, o.products);
       }
       function readLines() {
         lines = $$('#sfLines tbody tr', root).map(function (tr) {
-          return { productId: $('[data-l=productId]', tr).value, qty: parseMoney($('[data-l=qty]', tr).value), unitPrice: parseMoney($('[data-l=unitPrice]', tr).value), discount: parseMoney($('[data-l=discount]', tr).value) };
+          return { productId: $('[data-l=productId]', tr).value, qty: parseMoney($('[data-l=qty]', tr).value), unitPrice: parseMoney($('[data-l=unitPrice]', tr).value), discount: parseMoney($('[data-l=discount]', tr).value), unit: $('[data-l=unit]', tr).value, unitFactor: parseMoney($('[data-l=unitFactor]', tr).value) };
         });
       }
       function collect() {
         readLines();
         return { date: val(root, 'date'), customerId: val(root, 'customerId'), marketplaceId: val(root, 'marketplaceId'), marketplaceOrderId: val(root, 'marketplaceOrderId'),
+          vatEnabled: $('[name=vatEnabled]', root).checked, vatMode: $('[name=tax]', root).dataset.vatMode, tax: moneyVal(root, 'tax'),
           lines: lines.filter(function (l) { return l.productId || l.qty || l.unitPrice; }), discount: moneyVal(root, 'discount'), shippingIncome: moneyVal(root, 'shippingIncome'),
           marketplaceFee: val(root, 'marketplaceId') ? moneyVal(root, 'marketplaceFee') : 0, otherFee: moneyVal(root, 'otherFee'), paymentAccount: val(root, 'paymentAccount'),
           reference: val(root, 'reference'), notes: val(root, 'notes'), attachmentIds: att.map(function (a) { return a.id; }) };
@@ -2061,15 +2134,18 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         var sub = 0, ld = 0, rev = {};
         $$('#sfLines tbody tr', root).forEach(function (tr, i) { var l = lines[i] || {}; var t = (l.qty || 0) * (l.unitPrice || 0) - (l.discount || 0); $('[data-tot]', tr).textContent = l.productId ? rp(t) : ''; });
         x.lines.forEach(function (l) { sub += (l.qty || 0) * (l.unitPrice || 0); ld += l.discount || 0; });
-        var total = sub - ld - x.discount + x.shippingIncome, net = total - x.marketplaceFee - x.otherFee;
+        var taxable = Math.max(0, sub - ld - x.discount), tax = updateVat(root, x, taxable);
+        var total = sub - ld - x.discount + x.shippingIncome + tax, net = total - x.marketplaceFee - x.otherFee;
+        updateUnitHints(root, lines, o.products);
         $('#sfSum', root).innerHTML = sumRow('Subtotal', sub) + (ld + x.discount ? sumRow('Diskon', -(ld + x.discount)) : '') + (x.shippingIncome ? sumRow('Ongkir dari pembeli', x.shippingIncome) : '') +
-          sumRow('Total penjualan', total, true) + (x.marketplaceFee + x.otherFee ? sumRow('Biaya marketplace & lain', -(x.marketplaceFee + x.otherFee)) + sumRow('Dana diterima bersih', net, true) : '');
+          sumRow('Subtotal setelah diskon', sub - ld - x.discount) + (tax ? sumRow('PPN Keluaran (11%)', tax) : '') + sumRow('Total penjualan', total, true) + (x.marketplaceFee + x.otherFee ? sumRow('Biaya marketplace & lain', -(x.marketplaceFee + x.otherFee)) + sumRow('Dana diterima bersih', net, true) : '');
         var A = S.boot.systemAccounts, L = [];
         if (net > 0) L.push([x.paymentAccount, net, 0]);
         if (ld + x.discount) L.push([A.ACC_SALES_DISCOUNT, ld + x.discount, 0]);
         if (x.marketplaceFee) L.push([A.ACC_MARKETPLACE_FEE, x.marketplaceFee, 0]);
         if (x.otherFee) L.push([A.ACC_OTHER_SALES_FEE, x.otherFee, 0]);
         if (sub) L.push([A.ACC_SALES, 0, sub]);
+        if (tax) L.push([A.ACC_VAT_OUT, 0, tax]);
         if (x.shippingIncome) L.push([A.ACC_SHIPPING_INCOME, 0, x.shippingIncome]);
         $('#sfPrev', root).innerHTML = previewHtml(L);
       }
@@ -2173,11 +2249,11 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         '<div class="field"><span>Pemasok</span><div class="row" style="flex-wrap:nowrap"><select class="input" name="supplierId">' + optList(o.suppliers, v.supplierId, '— Pilih pemasok —') + '</select>' + (canInput() ? '<button class="btn" type="button" id="pfNewSup">' + icon('plus') + '</button>' : '') + '</div></div>' +
         '<label class="field"><span>No. faktur pemasok</span><input class="input" name="supplierInvoice" value="' + esc(v.supplierInvoice) + '"></label>' +
         '<label class="field"><span>Dibayar dari / dicatat sebagai *</span><select class="input" name="paymentAccount">' + options(settleAccounts(['PAYABLE']), v.paymentAccount) + '</select></label>' +
-        '<div class="full"><table class="t lines" id="pfLines"><thead><tr><th>Barang / akun</th><th class="num" style="width:80px">Qty</th><th class="num" style="width:130px">Harga</th><th class="num hide-m" style="width:110px">Diskon</th><th class="num hide-m">Total</th><th></th></tr></thead><tbody></tbody></table>' +
+        '<div class="full"><table class="t lines" id="pfLines"><thead><tr><th>Barang / akun</th><th class="num" style="width:72px">Qty</th><th style="width:150px">Satuan</th><th class="num" style="width:125px">Harga / satuan</th><th class="num" style="width:110px">Diskon</th><th style="width:36px"></th><th class="num" style="width:130px">Subtotal setelah diskon</th></tr></thead><tbody></tbody></table>' +
         '<button class="btn sm" type="button" id="pfAdd" style="margin-top:8px">' + icon('plus') + 'Tambah baris</button></div>' +
         '<label class="field"><span>Diskon faktur</span><input class="input money" name="discount" value="' + (v.discount ? NF.format(v.discount) : '') + '" placeholder="0"></label>' +
         '<label class="field"><span>Ongkos kirim</span><input class="input money" name="shippingCost" value="' + (v.shippingCost ? NF.format(v.shippingCost) : '') + '" placeholder="0"></label>' +
-        '<label class="field"><span>PPN</span><input class="input money" name="tax" value="' + (v.tax ? NF.format(v.tax) : '') + '" placeholder="0"></label>' +
+        vatFields(v, 'masukan') +
         '<div class="field"><span>&nbsp;</span><div class="small muted">Ongkir &amp; diskon faktur dibebankan ke harga perolehan barang secara proporsional.</div></div>' +
         '<div class="full card-b" style="background:#fcfbf8;border-radius:12px" id="pfSum"></div>' +
         '<label class="field"><span>Referensi</span><input class="input" name="reference" value="' + esc(v.reference) + '"></label>' +
@@ -2185,39 +2261,49 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         '<div class="field full"><span>Lampiran</span><div id="pfAtt"></div></div></div>';
       var d = docForm('PURCHASE', existing, existing ? 'Ubah Draft ' + existing.no : 'Pembelian Baru', body, { collect: collect });
       var root = $('#pf', d);
-      var lines = (v.lines && v.lines.length ? v.lines : [{}]).map(function (l) { return { item: l.productId ? 'P:' + l.productId : (l.expenseAccount ? 'A:' + l.expenseAccount : ''), qty: l.qty, unitCost: l.unitCost, discount: l.discount, description: l.description }; });
+      var lines = (v.lines && v.lines.length ? v.lines : [{}]).map(function (l) { return { item: l.productId ? 'P:' + l.productId : (l.expenseAccount ? 'A:' + l.expenseAccount : ''), qty: l.qty, unitCost: l.unitCost, discount: l.discount, description: l.description, unit: l.unit, unitFactor: l.unitFactor }; });
       function drawLines() {
         $('#pfLines tbody', root).innerHTML = lines.map(function (l, i) {
-          return '<tr data-i="' + i + '"><td><select class="input" data-l="item">' + itemOpts(l.item) + '</select></td><td><input class="input money" data-l="qty" value="' + (l.qty || '') + '" placeholder="1"></td>' +
-            '<td><input class="input money" data-l="unitCost" value="' + (l.unitCost ? NF.format(l.unitCost) : '') + '"></td><td class="hide-m"><input class="input money" data-l="discount" value="' + (l.discount ? NF.format(l.discount) : '') + '"></td>' +
-            '<td class="num hide-m" data-tot></td><td><button class="icon-btn" type="button" data-rm="' + i + '">' + icon('x') + '</button></td></tr>';
+          var product = (o.products || []).filter(function (p) { return 'P:' + p.id === l.item; })[0];
+          return '<tr data-i="' + i + '"><td><select class="input" data-l="item">' + itemOpts(l.item) + '</select></td><td><input class="input money" data-l="qty" value="' + (l.qty || '') + '" placeholder="1"></td>' + unitCell(l, product, i) +
+            '<td><input class="input money" data-l="unitCost" value="' + (l.unitCost ? NF.format(l.unitCost) : '') + '"></td><td><input class="input money" data-l="discount" value="' + (l.discount ? NF.format(l.discount) : '') + '"></td>' +
+            '<td><button class="icon-btn" type="button" data-rm="' + i + '">' + icon('x') + '</button></td><td class="num line-subtotal" data-tot></td></tr>';
         }).join('');
         bindMoney(root);
         $$('[data-rm]', root).forEach(function (b) { b.onclick = function () { readLines(); lines.splice(+b.dataset.rm, 1); if (!lines.length) lines.push({}); drawLines(); update(); }; });
         $$('[data-l=item]', root).forEach(function (s) { s.onchange = function () {
           readLines(); var i = +s.closest('tr').dataset.i; var p = s.value.indexOf('P:') === 0 ? o.products.filter(function (x) { return 'P:' + x.id === s.value; })[0] : null;
+          lines[i].unit = p ? p.UNIT || 'PCS' : ''; lines[i].unitFactor = 1;
           if (p && !lines[i].unitCost) lines[i].unitCost = p.PURCHASE_PRICE || 0;
           if (!lines[i].qty) lines[i].qty = 1;
           drawLines(); update();
         }; });
         bindProductPickers(root);
+        bindUnitPrices(root, o.products);
       }
-      function readLines() { lines = $$('#pfLines tbody tr', root).map(function (tr) { return { item: $('[data-l=item]', tr).value, qty: parseMoney($('[data-l=qty]', tr).value), unitCost: parseMoney($('[data-l=unitCost]', tr).value), discount: parseMoney($('[data-l=discount]', tr).value) }; }); }
+      function readLines() { lines = $$('#pfLines tbody tr', root).map(function (tr) { return { item: $('[data-l=item]', tr).value, qty: parseMoney($('[data-l=qty]', tr).value), unitCost: parseMoney($('[data-l=unitCost]', tr).value), discount: parseMoney($('[data-l=discount]', tr).value), unit: $('[data-l=unit]', tr).value, unitFactor: parseMoney($('[data-l=unitFactor]', tr).value) }; }); }
       function collect() {
         readLines();
         return { date: val(root, 'date'), supplierId: val(root, 'supplierId'), supplierInvoice: val(root, 'supplierInvoice'), paymentAccount: val(root, 'paymentAccount'),
           lines: lines.filter(function (l) { return l.item || l.qty || l.unitCost; }).map(function (l) {
-            return { productId: l.item.indexOf('P:') === 0 ? l.item.slice(2) : '', expenseAccount: l.item.indexOf('A:') === 0 ? l.item.slice(2) : '', qty: l.qty || 1, unitCost: l.unitCost, discount: l.discount };
+            return { productId: l.item.indexOf('P:') === 0 ? l.item.slice(2) : '', expenseAccount: l.item.indexOf('A:') === 0 ? l.item.slice(2) : '', qty: l.qty || 1, unitCost: l.unitCost, discount: l.discount, unit: l.unit, unitFactor: l.unitFactor };
           }),
+          vatEnabled: $('[name=vatEnabled]', root).checked, vatMode: $('[name=tax]', root).dataset.vatMode,
           discount: moneyVal(root, 'discount'), shippingCost: moneyVal(root, 'shippingCost'), tax: moneyVal(root, 'tax'), reference: val(root, 'reference'), notes: val(root, 'notes'),
           attachmentIds: att.map(function (a) { return a.id; }) };
       }
       function update() {
         var x = collect(), sub = x.lines.reduce(function (s, l) { return s + l.qty * (l.unitCost || 0) - (l.discount || 0); }, 0);
         $$('#pfLines tbody tr', root).forEach(function (tr, i) { var l = lines[i] || {}; $('[data-tot]', tr).textContent = l.item ? rp((l.qty || 1) * (l.unitCost || 0) - (l.discount || 0)) : ''; });
-        $('#pfSum', root).innerHTML = sumRow('Subtotal', sub) + (x.discount ? sumRow('Diskon faktur', -x.discount) : '') + (x.shippingCost ? sumRow('Ongkos kirim', x.shippingCost) : '') + (x.tax ? sumRow('PPN', x.tax) : '') +
+        x.tax = updateVat(root, x, Math.max(0, sub - x.discount));
+        updateUnitHints(root, lines, o.products);
+        $('#pfSum', root).innerHTML = sumRow('Subtotal', sub) + (x.discount ? sumRow('Diskon faktur', -x.discount) : '') + (x.shippingCost ? sumRow('Ongkos kirim', x.shippingCost) : '') + sumRow('Subtotal setelah diskon', sub - x.discount) + (x.tax ? sumRow('PPN Masukan (11%)', x.tax) : '') +
           sumRow('Total pembelian', sub - x.discount + x.shippingCost + x.tax, true);
       }
+      $('[name=supplierId]', root).onchange = function () {
+        var supplier = (o.suppliers || []).filter(function (p) { return p.id === val(root, 'supplierId'); })[0];
+        $('[name=vatEnabled]', root).checked = !!(supplier && supplier.VAT_REGISTERED); $('[name=tax]', root).dataset.vatMode = 'AUTO11'; update();
+      };
       $('#pfAdd', root).onclick = function () { readLines(); lines.push({}); drawLines(); };
       if ($('#pfNewSup', root)) $('#pfNewSup', root).onclick = function () { quickAdd('supplier', function (id) { o = S.opts; $('[name=supplierId]', root).innerHTML = optList(o.suppliers, id, '— Pilih pemasok —'); }); };
       root.addEventListener('input', update); root.addEventListener('change', update);
@@ -2420,6 +2506,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       if (type === 'PAYMENT') info.push(['Jenis', S.boot.paymentTypes[h.PAYMENT_TYPE]]);
       if (t.party) info.push([type === 'SALES' ? 'Pelanggan / marketplace' : 'Pihak', t.party]);
       if (h.MARKETPLACE_ORDER_ID) info.push(['No. order', h.MARKETPLACE_ORDER_ID]);
+      if (h.TAX) info.push(['PPN', rp(h.TAX)]);
       if (h.SUPPLIER_INVOICE) info.push(['Faktur pemasok', h.SUPPLIER_INVOICE]);
       if (h.DESCRIPTION) info.push(['Keterangan', h.DESCRIPTION]);
       if (h.PAYMENT_ACCOUNT) info.push(['Akun penerimaan/pembayaran', h.PAYMENT_ACCOUNT + ' · ' + accName(h.PAYMENT_ACCOUNT)]);
@@ -2433,8 +2520,8 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       if (t.statusReason) info.push(['Catatan status', t.statusReason]);
       var amountRows = '';
       if (type === 'SALES') amountRows = sumRow('Subtotal', h.SUBTOTAL) + (h.LINE_DISCOUNT + h.DISCOUNT ? sumRow('Diskon', -(h.LINE_DISCOUNT + h.DISCOUNT)) : '') + (h.SHIPPING_INCOME ? sumRow('Ongkir dari pembeli', h.SHIPPING_INCOME) : '') +
-        sumRow('Total penjualan', h.TOTAL_SALES, true) + (h.MARKETPLACE_FEE + h.OTHER_FEE ? sumRow('Biaya marketplace & lain', -(h.MARKETPLACE_FEE + h.OTHER_FEE)) + sumRow('Diterima bersih', h.NET_RECEIVABLE, true) : '') +
-        (t.status !== 'DRAFT' ? sumRow('HPP (otomatis)', -h.TOTAL_COGS) + sumRow('Laba kotor (penjualan − HPP)', h.TOTAL_SALES - h.TOTAL_COGS, true) : '');
+        (h.TAX ? sumRow('PPN Keluaran', h.TAX) : '') + sumRow('Total penjualan', h.TOTAL_SALES, true) + (h.MARKETPLACE_FEE + h.OTHER_FEE ? sumRow('Biaya marketplace & lain', -(h.MARKETPLACE_FEE + h.OTHER_FEE)) + sumRow('Diterima bersih', h.NET_RECEIVABLE, true) : '') +
+        (t.status !== 'DRAFT' ? sumRow('HPP (otomatis)', -h.TOTAL_COGS) + sumRow('Laba kotor (penjualan tanpa PPN − HPP)', h.TOTAL_SALES - (h.TAX || 0) - h.TOTAL_COGS, true) : '');
       if (type === 'PURCHASE') amountRows = sumRow('Subtotal', h.SUBTOTAL) + (h.DISCOUNT ? sumRow('Diskon', -h.DISCOUNT) : '') + (h.SHIPPING_COST ? sumRow('Ongkos kirim', h.SHIPPING_COST) : '') + (h.TAX ? sumRow('PPN', h.TAX) : '') + sumRow('Total pembelian', h.TOTAL_PURCHASE, true);
       if (type === 'EXPENSE') amountRows = sumRow('Nominal', h.AMOUNT, true);
       if (type === 'PAYMENT') amountRows = sumRow('Nominal', h.AMOUNT, true) + (h.FEE_AMOUNT ? sumRow(h.PAYMENT_TYPE === 'MARKETPLACE_SETTLEMENT' ? 'Potongan marketplace' : 'Biaya transfer', h.FEE_AMOUNT) : '');
@@ -2443,10 +2530,10 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       var src = t.details.length ? t.details : (t.input.lines || []);
       if (type === 'SALES' && src.length) lines = '<table class="t" style="margin-top:12px"><thead><tr><th>Produk</th><th class="num">Qty</th><th class="num">Harga</th><th class="num">Total</th>' + (t.details.length ? '<th class="num hide-m">HPP</th>' : '') + '</tr></thead><tbody>' + src.map(function (l) {
         var p = (S.opts && S.opts.products || []).filter(function (x) { return x.id === (l.PRODUCT_ID || l.productId); })[0];
-        return '<tr><td>' + esc(l.SKU ? l.SKU + ' · ' + l.PRODUCT_NAME : (p ? p.SKU + ' · ' + p.name : l.productId)) + '</td><td class="num">' + (l.QTY || l.qty) + '</td><td class="num">' + rp(l.UNIT_PRICE || l.unitPrice) + '</td><td class="num">' + rp(l.SUBTOTAL || l.subtotal || ((l.qty || 0) * (l.unitPrice || 0) - (l.discount || 0))) + '</td>' + (t.details.length ? '<td class="num hide-m">' + rp(l.COGS || 0) + '</td>' : '') + '</tr>';
+        return '<tr><td>' + esc(l.SKU ? l.SKU + ' · ' + l.PRODUCT_NAME : (p ? p.SKU + ' · ' + p.name : l.productId)) + '</td><td class="num">' + (l.QTY || l.qty) + ' ' + esc(l.TRANSACTION_UNIT || l.unit || '') + '</td><td class="num">' + rp(l.UNIT_PRICE || l.unitPrice) + '</td><td class="num">' + rp(l.SUBTOTAL || l.subtotal || ((l.qty || 0) * (l.unitPrice || 0) - (l.discount || 0))) + '</td>' + (t.details.length ? '<td class="num hide-m">' + rp(l.COGS || 0) + '</td>' : '') + '</tr>';
       }).join('') + '</tbody></table>';
       if (type === 'PURCHASE' && src.length) lines = '<table class="t" style="margin-top:12px"><thead><tr><th>Barang / akun</th><th class="num">Qty</th><th class="num">Harga</th><th class="num">Nilai perolehan</th></tr></thead><tbody>' + src.map(function (l) {
-        return '<tr><td>' + esc(l.SKU ? l.SKU + ' · ' + l.DESCRIPTION : (l.DESCRIPTION || l.description || l.productId || accName(l.expenseAccount || l.DEBIT_ACCOUNT))) + '</td><td class="num">' + (l.QTY || l.qty) + '</td><td class="num">' + rp(l.UNIT_COST || l.unitCost) + '</td><td class="num">' + rp(l.TOTAL_COST || l.totalCost || 0) + '</td></tr>';
+        return '<tr><td>' + esc(l.SKU ? l.SKU + ' · ' + l.DESCRIPTION : (l.DESCRIPTION || l.description || l.productId || accName(l.expenseAccount || l.DEBIT_ACCOUNT))) + '</td><td class="num">' + (l.QTY || l.qty) + ' ' + esc(l.TRANSACTION_UNIT || l.unit || '') + '</td><td class="num">' + rp(l.UNIT_COST || l.unitCost) + '</td><td class="num">' + rp(l.TOTAL_COST || l.totalCost || 0) + '</td></tr>';
       }).join('') + '</tbody></table>';
       if (type === 'ADJUSTMENT' && src.length) lines = '<table class="t" style="margin-top:12px"><thead><tr><th>Produk</th><th class="num">Stok buku</th><th class="num">Selisih</th><th class="num">Nilai</th></tr></thead><tbody>' + src.map(function (l) {
         var p = (S.opts && S.opts.products || []).filter(function (x) { return x.id === l.productId; })[0];
@@ -2666,6 +2753,17 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     var first = $('[data-q]', m); if (first) first.focus();
   }
 
+  VIEWS.vat = function (el) {
+    var st = S.state.vat = S.state.vat || { preset: 'THIS_MONTH' };
+    function render() {
+      var r = rangeFromPreset(st);
+      el.innerHTML = '<div class="stack"><div class="row">' + periodPicker(st, render) + '</div><div id="vatBody">' + skeleton(3) + '</div></div>';
+      call('report.vat', r).then(function (d) {
+        $('#vatBody', el).innerHTML = '<div class="grid g3">' + kpiCard('PPN Masukan', d.input, d.inputAccount + ' · pembelian', 'receipt') + kpiCard('PPN Keluaran', d.output, d.outputAccount + ' · penjualan', 'receipt') + kpiCard('Selisih keluaran − masukan', d.difference, fdate(d.from) + ' – ' + fdate(d.to), 'receipt') + '</div><p class="hint">Ringkasan mutasi akun dari jurnal terposting dalam periode, termasuk jurnal pembalik. Cocokkan dengan faktur pajak dan saldo kredit sebelum pelaporan pajak.</p>';
+      }).catch(function (e) { $('#vatBody', el).innerHTML = errorBox(e, render); });
+    }
+    render();
+  };
   /* ================= LABA RUGI ================= */
   VIEWS.pl = function (el) {
     var st = S.state.pl = S.state.pl || { preset: 'THIS_MONTH', compare: true };
@@ -3040,6 +3138,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       fields: function () { return [
         { k: 'SUPPLIER_NAME', label: 'Nama pemasok', req: true, full: true }, { k: 'PHONE', label: 'Telepon' }, { k: 'EMAIL', label: 'Email' },
         { k: 'BANK_NAME', label: 'Bank' }, { k: 'BANK_ACCOUNT', label: 'No. rekening' },
+        { k: 'VAT_REGISTERED', label: 'Pemasok mengenakan PPN (PKP)', check: true, def: false },
         { k: 'ADDRESS', label: 'Alamat', area: true }, { k: 'NOTES', label: 'Catatan', area: true }]; } },
     marketplace: { action: 'marketplace', title: 'Marketplace', key: 'MARKETPLACE_ID', name: 'MARKETPLACE_NAME', canSave: isAdmin, canStatus: isAdmin,
       columns: [['MARKETPLACE_NAME', 'Marketplace'], ['MARKETPLACE_ACCOUNT', 'Nama toko', 'hide-m'], ['RECEIVABLE_ACCOUNT', 'Akun piutang', 'acc'], ['SETTLEMENT_ACCOUNT', 'Rekening pencairan', 'acc']],
