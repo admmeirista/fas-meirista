@@ -590,6 +590,14 @@
     .adm { display: block; } .main { padding: 0; }
     .card { box-shadow: none; }
   }
+  .product-picker-trigger { text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:28px; position:relative; cursor:pointer; width:100%; min-width:0; }
+  .product-picker-trigger::after { content:'⌄'; position:absolute; right:10px; top:10px; }
+  .product-picker-popup { position:fixed; z-index:10020; background:var(--card,#fff); color:var(--text,#172b4d); border:1px solid var(--line,#dce3ec); border-radius:12px; box-shadow:0 12px 32px #142c4b30; padding:8px; display:flex; flex-direction:column; gap:6px; overflow:hidden; }
+  .product-picker-popup > input { flex-shrink:0; }
+  .product-picker-results { overflow:auto; max-height:210px; overscroll-behavior:contain; min-height:0; }
+  .product-picker-results [role=option] { padding:9px 10px; border-radius:6px; font-size:13px; line-height:1.4; cursor:pointer; overflow-wrap:anywhere; }
+  .product-picker-results [role=option]:hover,.product-picker-results .active { background:#edf3ff; color:#194cbb; }
+  .product-picker-count,.product-picker-empty { padding:4px 8px; font-size:12px; color:#64748b; }
 </style>
 
   <link rel="manifest" href="manifest.webmanifest">
@@ -601,7 +609,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="96e81a3-5d65601b";</script>
+  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="868b4f1-587cea73";</script>
 </head>
 <body>
   <div class="bar-loader" id="loader"></div>
@@ -634,7 +642,7 @@
           <div class="auth-help" id="loginHelp"></div>
         </form>
       </div>
-      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.11.4</div>
+      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.12.0</div>
     </section>
   </div>
 
@@ -1665,7 +1673,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         '<div class="table-wrap"><table class="t"><thead><tr><th>SKU Shopee</th><th>Nama di Shopee</th><th class="num">Order</th><th>Produk FAS</th><th></th></tr></thead><tbody>' +
         pv.unmatched.map(function (u, i) {
           return '<tr><td class="mono">' + esc(u.sku) + '</td><td>' + esc(u.name) + '</td><td class="num">' + u.orders + '</td><td><select class="input" data-map="' + i + '" style="min-width:220px"><option value="">— Pilih produk —</option>' +
-            prods.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.SKU + ' · ' + p.name) + '</option>'; }).join('') + '</select></td>' +
+            prods.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(productChoiceLabel(p)) + '</option>'; }).join('') + '</select></td>' +
             '<td><button class="btn" data-mapsave="' + i + '">Simpan</button></td></tr>';
         }).join('') + '</tbody></table></div><div class="card-b muted small">Produk belum ada? Tambahkan di Master Data → Produk, lalu pilih file lagi.</div></div>';
     }
@@ -2020,7 +2028,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       var lines = (v.lines && v.lines.length ? v.lines : [{}]).map(function (l) { return Object.assign({}, l); });
       function drawLines() {
         $('#sfLines tbody', root).innerHTML = lines.map(function (l, i) {
-          return '<tr data-i="' + i + '"><td><select class="input" data-l="productId">' + optList(o.products, l.productId, 'Pilih produk…', function (p) { return p.SKU + ' · ' + p.name; }) + '</select></td>' +
+          return '<tr data-i="' + i + '"><td><select class="input" data-l="productId">' + optList(o.products, l.productId, 'Pilih produk…', productChoiceLabel) + '</select></td>' +
             '<td><input class="input money" data-l="qty" value="' + (l.qty || '') + '" placeholder="1"></td><td><input class="input money" data-l="unitPrice" value="' + (l.unitPrice ? NF.format(l.unitPrice) : '') + '"></td>' +
             '<td class="hide-m"><input class="input money" data-l="discount" value="' + (l.discount ? NF.format(l.discount) : '') + '"></td><td class="num hide-m" data-tot></td>' +
             '<td><button class="icon-btn" type="button" data-rm="' + i + '">' + icon('x') + '</button></td></tr>';
@@ -2033,6 +2041,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
           if (p && !lines[i].qty) lines[i].qty = 1;
           drawLines(); update();
         }; });
+        bindProductPickers(root);
       }
       function readLines() {
         lines = $$('#sfLines tbody tr', root).map(function (tr) {
@@ -2076,6 +2085,80 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     }).catch(fail);
   }
 
+  /* Compact product chooser. Keep the original select as the transaction value source. */
+  function productChoiceLabel(p) { return p.SKU + ' · ' + p.name + (p.MASTER_BUNDLE ? (p.MASTER_BUNDLE.type === 'MULTIPACK' ? ' · MP / Multipack' : ' · BD / Paket kombinasi') : ''); }
+  var closeProductPicker = null;
+  function bindProductPickers(root) {
+    $$('select[data-l="productId"],select[data-l="item"]', root).forEach(function (select, index) {
+      if (select.dataset.searchPicker) return;
+      select.dataset.searchPicker = '1';
+      var label = select.getAttribute('aria-label') || 'Produk baris ' + (index + 1);
+      var trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 'input product-picker-trigger';
+      trigger.setAttribute('role', 'combobox'); trigger.setAttribute('aria-label', label); trigger.setAttribute('aria-haspopup', 'listbox'); trigger.setAttribute('aria-expanded', 'false');
+      trigger.textContent = select.options[select.selectedIndex] ? select.options[select.selectedIndex].textContent : 'Pilih produk…';
+      trigger.title = trigger.textContent;
+      select.hidden = true; select.style.display = 'none'; select.setAttribute('aria-hidden', 'true'); select.tabIndex = -1;
+      select.after(trigger);
+      trigger.onclick = function () {
+        if (closeProductPicker) closeProductPicker();
+        var popup = document.createElement('div'), id = 'product-options-' + uuid();
+        popup.className = 'product-picker-popup';
+        popup.innerHTML = '<input class="input" type="search" aria-label="Cari produk atau SKU" placeholder="Cari nama produk atau SKU…" autocomplete="off"><div class="product-picker-results" role="listbox" id="' + id + '" aria-label="Hasil pencarian produk"></div><div class="product-picker-count" role="status" aria-live="polite"></div>';
+        document.body.appendChild(popup);
+        var search = $('input', popup), list = $('.product-picker-results', popup), count = $('.product-picker-count', popup);
+        trigger.setAttribute('aria-controls', id); trigger.setAttribute('aria-expanded', 'true');
+        search.setAttribute('role', 'combobox'); search.setAttribute('aria-controls', id); search.setAttribute('aria-expanded', 'true'); search.setAttribute('aria-autocomplete', 'list');
+        var entries = Array.prototype.map.call(select.options, function (o) { return { value: o.value, text: o.textContent, disabled: o.disabled, key: o.textContent.toLocaleLowerCase('id') }; });
+        var visible = [], active = -1;
+        function close(focus) {
+          popup.remove(); trigger.setAttribute('aria-expanded', 'false'); trigger.removeAttribute('aria-controls');
+          document.removeEventListener('pointerdown', outside, true); document.removeEventListener('scroll', scroll, true); window.removeEventListener('resize', resize);
+          closeProductPicker = null; if (focus && trigger.isConnected) trigger.focus();
+        }
+        function outside(e) { if (!popup.contains(e.target) && e.target !== trigger) close(false); }
+        function scroll(e) { if (!popup.contains(e.target)) close(false); }
+        function resize() { close(false); }
+        function choose(i) {
+          if (!visible[i] || visible[i].disabled) return;
+          select.value = visible[i].value; trigger.textContent = visible[i].text; trigger.title = visible[i].text;
+          close(true); select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        function highlight(i) {
+          active = i;
+          $$('[role=option]', list).forEach(function (b, n) { b.classList.toggle('active', n === active); b.setAttribute('aria-selected', String(n === active)); });
+          var item = list.children[active];
+          if (item) { search.setAttribute('aria-activedescendant', item.id); item.scrollIntoView({ block: 'nearest' }); }
+          else search.removeAttribute('aria-activedescendant');
+        }
+        function render() {
+          var terms = search.value.trim().toLocaleLowerCase('id').split(/\s+/).filter(Boolean);
+          var matches = entries.filter(function (o) { return !o.disabled && (!terms.length || o.value) && terms.every(function (term) { return o.key.indexOf(term) !== -1; }); });
+          visible = matches.slice(0, 40);
+          list.innerHTML = visible.map(function (o, i) { return '<div role="option" id="' + id + '-' + i + '" aria-selected="false" data-choice="' + i + '">' + esc(o.text) + '</div>'; }).join('') || '<div class="product-picker-empty">Produk tidak ditemukan.</div>';
+          count.textContent = matches.length > 40 ? matches.length + ' hasil · ketik untuk mempersempit' : matches.length + ' hasil';
+          active = -1; search.removeAttribute('aria-activedescendant'); list.scrollTop = 0;
+        }
+        search.oninput = render;
+        search.onkeydown = function (e) {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); highlight(Math.max(0, Math.min(visible.length - 1, active + (e.key === 'ArrowDown' ? 1 : -1)))); }
+          if (e.key === 'Enter') { e.preventDefault(); if (active >= 0) choose(active); else if (visible.length === 1) choose(0); }
+          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+          if (e.key === 'Tab') close(false);
+        };
+        list.onclick = function (e) { var option = e.target.closest('[data-choice]'); if (option) choose(+option.dataset.choice); };
+        closeProductPicker = function () { close(false); };
+        render();
+        var rect = trigger.getBoundingClientRect(), viewportWidth = document.documentElement.clientWidth, viewportHeight = document.documentElement.clientHeight, width = Math.min(420, viewportWidth - 24), height = Math.min(300, viewportHeight - 32);
+        popup.style.width = width + 'px'; popup.style.maxHeight = height + 'px';
+        popup.style.left = Math.max(12, Math.min(rect.left, viewportWidth - width - 12)) + 'px';
+        popup.style.top = Math.max(12, Math.min(rect.bottom + 4, viewportHeight - height - 12)) + 'px';
+        document.addEventListener('pointerdown', outside, true); document.addEventListener('scroll', scroll, true); window.addEventListener('resize', resize);
+        search.focus();
+      };
+      trigger.onkeydown = function (e) { if (e.key === 'ArrowDown') { e.preventDefault(); trigger.click(); } };
+    });
+  }
+
   /* ---------- Form Pembelian ---------- */
   function openPurchaseForm(existing, preset) {
     loadOpts().then(function (o) {
@@ -2117,6 +2200,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
           if (!lines[i].qty) lines[i].qty = 1;
           drawLines(); update();
         }; });
+        bindProductPickers(root);
       }
       function readLines() { lines = $$('#pfLines tbody tr', root).map(function (tr) { return { item: $('[data-l=item]', tr).value, qty: parseMoney($('[data-l=qty]', tr).value), unitCost: parseMoney($('[data-l=unitCost]', tr).value), discount: parseMoney($('[data-l=discount]', tr).value) }; }); }
       function collect() {
@@ -2520,7 +2604,8 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         }).join('');
         bindMoney(root);
         $$('[data-rm]', root).forEach(function (b) { b.onclick = function () { read(); lines.splice(+b.dataset.rm, 1); if (!lines.length) lines.push({}); draw(); }; });
-        $$('[data-l=productId]', root).forEach(function (s) { s.onchange = function () { read(); draw(); }; });
+        $('[data-l=productId]', root).forEach(function (s) { s.onchange = function () { read(); draw(); }; });
+        bindProductPickers(root);
       }
       function read() {
         lines = $$('#al tbody tr', root).map(function (tr) {
