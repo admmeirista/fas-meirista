@@ -572,7 +572,7 @@
   :root { --workspace-topbar-height: 72px; --workspace-heading-height: 110px; }
   .ph { position: sticky; top: var(--workspace-topbar-height); z-index: 15; background: var(--bg); padding: 14px 0; border-bottom: 1px solid var(--line); }
   .table-scroll { overflow: auto; max-height: max(220px, calc(100vh - var(--workspace-topbar-height) - var(--workspace-heading-height) - 64px));
-    max-height: max(220px, calc(100dvh - var(--workspace-topbar-height) - var(--workspace-heading-height) - 64px)); overscroll-behavior: contain; scrollbar-gutter: stable; }
+    max-height: max(220px, calc(100dvh - var(--workspace-topbar-height) - var(--workspace-heading-height) - 64px)); overscroll-behavior: auto; scrollbar-gutter: stable; }
   .table-scroll > table > thead > tr > th { position: sticky; top: var(--table-header-offset, 0px); z-index: 3; background: #f8fafd; box-shadow: 0 1px 0 var(--line); }
   .table-scroll:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   .drawer .table-scroll { max-height: 50vh; }
@@ -620,9 +620,42 @@
   .discount-control { display:flex; gap:4px; align-items:center; min-width:0; }
   .discount-control select.input { width:58px; flex:0 0 58px; padding-left:7px; padding-right:4px; }
   .discount-control .discount-value { width:0; min-width:0; flex:1; text-align:right; padding-left:6px; padding-right:6px; }
-  [data-disc-amount] { display:block; color:var(--muted); font-size:10px; margin-top:5px; }
+  [data-disc-amount] { display:block; color:var(--text); font-size:13px; font-weight:600; }
   .discount-value[aria-invalid=true] { border-color:#dc2626; }
   .tx-adjustments .discount-control { min-width:130px; }
+  .tx-detail #sfLines,.tx-detail #pfLines { min-width:900px; table-layout:fixed; }
+  .tx-detail table.lines th:nth-child(1) { width:23% !important; }
+  .tx-detail table.lines th:nth-child(2) { width:7% !important; }
+  .tx-detail table.lines th:nth-child(3) { width:13% !important; }
+  .tx-detail table.lines th:nth-child(4) { width:13% !important; }
+  .tx-detail table.lines th:nth-child(5) { width:13% !important; }
+  .tx-detail table.lines th:nth-child(6) { width:12% !important; }
+  .tx-detail table.lines th:nth-child(7) { width:4% !important; }
+  .tx-detail table.lines th:nth-child(8) { width:15% !important; }
+  .tx-detail table.lines th { font-size:12px; color:#243c59; background:#edf2f8; border-right:1px solid #d5dfea; padding:12px 10px; }
+  .tx-detail table.lines td { vertical-align:top; padding:12px 10px; border-right:1px solid #e2e8f0; }
+  .tx-detail table.lines .input { border-color:#bac8d8; background:#fff; min-height:40px; }
+  .tx-detail table.lines .input:focus { border-color:#2563eb; box-shadow:0 0 0 2px #2563eb22; }
+  .discount-deduction output,.tx-adjustments [data-invoice-cut] { display:block; background:#f1f5fa; border:1px solid #d5dfea; border-radius:6px; padding:11px 8px; text-align:right; white-space:nowrap; font-size:12px; }
+  .tx-adjustments .field:has([name=discount]) { display:grid; grid-template-columns:minmax(140px,1fr) minmax(110px,1fr); align-items:center; gap:6px 10px; }
+  .tx-adjustments .field:has([name=discount]) > span { grid-column:1/-1; }
+  .unit-help { font-size:10px; color:#53677f; margin-top:6px; }
+  .unit-help summary { cursor:pointer; text-decoration:underline; }
+  .unit-help small { display:block; line-height:1.5; margin:6px 0; }
+  .unit-help .btn { white-space:normal; }
+  [data-price-unit] { display:block; margin-top:5px; font-size:10px; }
+  .quantity { text-align:right; }
+  .quantity[aria-invalid=true] { border-color:#dc2626 !important; }
+  .tx-detail td.transaction-unit { min-width:0; }
+  @media(max-width:760px) {
+    .tx-detail #sfLines,.tx-detail #pfLines { min-width:0; table-layout:auto; }
+    .tx-detail table.lines td { border-right:0; padding:7px 0; }
+    .tx-detail table.lines tr { border:1px solid #cad5e3; border-radius:10px; padding:12px; background:#fcfdff; }
+    .tx-detail table.lines td[data-label]::before { font-size:11px; font-weight:600; color:#344b66; }
+    .tx-detail table.lines td:nth-child(4) { grid-column:1/-1; }
+    .tx-detail table.lines td.transaction-discount { grid-column:1; }
+    .tx-detail table.lines td.discount-deduction { grid-column:2; }
+  }
 </style>
 
   <link rel="manifest" href="manifest.webmanifest">
@@ -634,7 +667,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="71d441a-a5f78b87";</script>
+  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="659845f-3b7587f0";</script>
 </head>
 <body>
   <div class="bar-loader" id="loader"></div>
@@ -667,7 +700,7 @@
           <div class="auth-help" id="loginHelp"></div>
         </form>
       </div>
-      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.14.0</div>
+      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.15.0</div>
     </section>
   </div>
 
@@ -772,7 +805,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
   var FAST_READS = ['dashboard.get', 'doc.list', 'inventory.balance', 'asset.list', 'master.options',
     'master.coa', 'master.cashBank', 'customer.list', 'supplier.list', 'product.list', 'marketplace.list',
     'report.pl', 'report.cf', 'report.bs', 'report.tb', 'report.gl', 'report.journals', 'period.list'];
-  function clearReadCache() { readEpoch++; readCache.clear(); S.optsAt = 0; }
+  function clearReadCache() { readEpoch++; readCache.clear(); }
   function loading(on) {
     loaderCount += on ? 1 : -1;
     var el = $('#loader');
@@ -815,6 +848,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         if (readCache.size >= 80) readCache.delete(readCache.keys().next().value);
         readCache.set(key, { json: JSON.stringify(res.data), until: Date.now() + ttl });
       }
+      if (opts.write && /^(product|customer|supplier|marketplace|master)\./.test(action)) { S.opts = null; S.optsAt = 0; }
       return res.data;
     }, function (e) {
       var x = new Error('Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.'); x.code = 'NETWORK'; x.cause = e; throw x;
@@ -878,7 +912,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     document.body.classList.add('modal-open'); $('#shell').inert = true;
     trapFocus(d);
     labelLineInputs(d);
-    ov.formObserver = new MutationObserver(function () { labelLineInputs(d); });
+    ov.formObserver = new MutationObserver(function (records) { if (records.some(function (r) { return Array.prototype.some.call(r.addedNodes, function (n) { return n.nodeType === 1 && (n.matches('tr,input,select') || n.querySelector('tr,input,select')); }); })) labelLineInputs(d); });
     ov.formObserver.observe(d, { childList: true, subtree: true });
     if (onMount) onMount(d);
     var first = $('input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)', d);
@@ -920,7 +954,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     $('[data-page-back]', v).onclick = function () { closePage(); };
     var d = $('.form-page-b', v);
     labelLineInputs(d);
-    page.observer = new MutationObserver(function () { labelLineInputs(d); });
+    page.observer = new MutationObserver(function (records) { if (records.some(function (r) { return Array.prototype.some.call(r.addedNodes, function (n) { return n.nodeType === 1 && (n.matches('tr,input,select') || n.querySelector('tr,input,select')); }); })) labelLineInputs(d); });
     page.observer.observe(d, { childList: true, subtree: true });
     window.scrollTo(0, 0);
     var first = $('input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)', d);
@@ -983,6 +1017,8 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
   /** Bind input uang: format ribuan saat diketik. */
   function bindMoney(root) {
     $$('input.money', root).forEach(function (el) {
+      if (el.dataset.moneyBound) return;
+      el.dataset.moneyBound = '1';
       el.setAttribute('inputmode', 'numeric');
       el.addEventListener('input', function () {
         var v = parseMoney(el.value);
@@ -1445,12 +1481,23 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
   function payBadge(s) { return s ? '<span class="badge ' + PAY_BADGE[s] + '">' + PAY_LABEL[s] + '</span>' : ''; }
 
   function loadOpts(force) {
-    if (S.opts && !force && Date.now() - S.optsAt < 15000) return Promise.resolve(S.opts);
+    if (S.opts && !force && Date.now() - S.optsAt < 300000) return Promise.resolve(S.opts);
     if (force) clearReadCache();
     var epoch = readEpoch, token = S.token;
     return call('master.options', { freshUnits: !!force }, { silent: true }).then(function (o) {
       if (epoch === readEpoch && token === S.token) { S.opts = o; S.optsAt = Date.now(); }
       return o;
+    });
+  }
+  function loadEntryOptions(type) {
+    var target = null;
+    if (!S.opts || Date.now() - S.optsAt >= 300000) {
+      target = openPage(DOC_UI[type].newLabel, '<div class="entry-loading" role="status">Menyiapkan pilihan produk dan satuan…' + skeleton(3) + '</div>', '', { back: DOC_UI[type].view });
+    }
+    return loadOpts().then(function (options) { return target && !target.isConnected ? null : options; }).catch(function (e) {
+      if (target && target.isConnected) target.innerHTML = errorBox(e) + '<button type="button" class="btn" data-entry-retry>Coba lagi</button>';
+      if (target && target.isConnected) $('[data-entry-retry]', target).onclick = function () { (type === 'SALES' ? openSalesForm : openPurchaseForm)(); };
+      throw e;
     });
   }
   function optList(list, sel, ph, labelFn) {
@@ -1982,12 +2029,12 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         if (!post) return { draft: true, no: s.no };
         return call('doc.post', Object.assign({ type: type, id: s.id, idemKey: state.idemKey }, extra || {}), { write: true });
       }).then(function (r) {
-        setBusy(false); S.opts = null; closePage(true);
+        setBusy(false); closePage(true);
         toast(r.draft ? 'Draft ' + r.no + ' disimpan.' : (r.duplicateSubmission ? 'Sudah tercatat sebelumnya.' : (r.no || state.no) + ' berhasil diposting.'), 'ok');
       }).catch(function (e) {
         setBusy(false);
         if (e.code === 'POSTING_COMMITTED') {
-          S.opts = null; closePage(true); toast(e.message, 'warn'); return;
+          closePage(true); toast(e.message, 'warn'); return;
         }
         if (e.code === 'CONFIRM_REQUIRED') {
           ask({ title: 'Kemungkinan duplikat', message: e.message, confirm: 'Tetap posting' }).then(function (okk) { if (okk) submit(true, { confirmDuplicate: true }); });
@@ -2034,14 +2081,45 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     var current = units.filter(function (u) { return u.name === selected; })[0];
     var historical = line.unit && (!current || line.unitFactor !== undefined && Number(line.unitFactor) !== current.factor);
     var factor = historical ? line.unitFactor : (current ? current.factor : 1);
-    var options = historical ? '<option value="__SAVED__" data-unit="' + esc(selected) + '" data-factor="' + factor + '" selected>' + esc(selected + ' · draft: ' + factor + ' ' + base) + '</option>' : '';
-    options += units.map(function (u) { return '<option value="' + esc(u.name) + '" data-unit="' + esc(u.name) + '" data-factor="' + u.factor + '" data-conversion-id="' + esc(u.id || '') + '"' + (!historical && u.name === selected ? ' selected' : '') + '>' + esc(u.name + (u.factor !== 1 ? ' · ' + u.factor + ' ' + base : '')) + '</option>'; }).join('');
+    var options = historical ? '<option value="__SAVED__" data-unit="' + esc(selected) + '" data-factor="' + factor + '" selected>' + esc(selected + ' (draft)') + '</option>' : '';
+    options += units.map(function (u) { return '<option value="' + esc(u.name) + '" data-unit="' + esc(u.name) + '" data-factor="' + u.factor + '" data-conversion-id="' + esc(u.id || '') + '"' + (!historical && u.name === selected ? ' selected' : '') + '>' + esc(u.name) + '</option>'; }).join('');
     return '<td class="transaction-unit"><select class="input" data-l="unit" aria-label="Satuan baris ' + (index + 1) + '">' + options + '</select>' +
-      '<input type="hidden" data-l="unitFactor" value="' + factor + '"><small data-unit-hint></small>' + (product && units.length === 1 ? '<small class="hint">Kemasan lain mengikuti SKU Master.</small>' : '') + '</td>';
+      '<input type="hidden" data-l="unitFactor" value="' + factor + '"><small data-unit-hint></small>' + (product ? '<details class="unit-help"><summary>Kemasan belum tersedia?</summary><small>Tambahkan BOX/LUSIN beserta isinya di SKU Master, lalu muat ulang satuan. Sementara gunakan PCS dan harga PCS yang disepakati.</small><button type="button" class="btn sm" aria-label="Muat ulang satuan baris '+ (index + 1) +'" data-refresh-units>Muat ulang satuan</button></details>' : '') + '</td>';
   }
   function selectedUnit(row) {
     var input = $('[data-l=unit]', row), option = input.options[input.selectedIndex];
     return option ? option.dataset.unit || option.value : '';
+  }
+  function parseQty(value) {
+    var raw = String(value).trim().replace(',', '.');
+    return /^\d+(\.\d{1,3})?$/.test(raw) ? Number(raw) : 0;
+  }
+  function lineGross(qty, price) {
+    var parts = String(qty || 0).split('.'), scale = Math.pow(10, (parts[1] || '').length);
+    return Math.floor((Number(parts.join('')) * (price || 0)) / scale + 0.5);
+  }
+  function productEntries(products, purchase) {
+    var entries = products.map(function (p) { var text = productChoiceLabel(p); return { value: (purchase ? 'P:' : '') + p.id, text: text, displayName: p.name, key: text.toLocaleLowerCase('id') }; });
+    if (purchase) accountsOf(['OPEX', 'OTHER_EXPENSE', 'PREPAID']).forEach(function (a) { var text = a.code + ' · ' + a.name; entries.push({ value: 'A:' + a.code, text: text, displayName: a.name, key: text.toLocaleLowerCase('id') }); });
+    return entries;
+  }
+  function selectedProductOption(products, value, purchase) {
+    var id = (value || '').replace(/^P:/, ''), product = products.filter(function (p) { return p.id === id; })[0];
+    var name = product ? product.name : (purchase && (value || '').indexOf('A:') === 0 ? accName(value.slice(2)) : 'Pilih produk' + (purchase ? ' / akun' : '') + '…');
+    return '<option value="' + esc(value || '') + '" data-display-name="' + esc(name) + '">' + esc(name) + '</option>';
+  }
+  function bindUnitRefresh(root, refreshed) {
+    $$('[data-refresh-units]', root).forEach(function (button) { button.onclick = function () {
+      button.disabled = true; button.textContent = 'Memuat satuan…';
+      loadOpts(true).then(refreshed).catch(function (e) { button.disabled = false; button.textContent = 'Muat ulang satuan'; fail(e); });
+    }; });
+  }
+  function updateInvoiceDiscount(root, base, values) {
+    var output = $('[data-invoice-cut]', root), input = $('[name=discount]', root);
+    var text = String(values.discountValue || 0).replace(',', '.');
+    var invalid = values.discountType === 'PERCENT' ? !/^\d{1,3}(\.\d{1,2})?$/.test(text) || Number(text) > 100 : values.discount > base;
+    input.setAttribute('aria-invalid', String(invalid));
+    if (output) output.textContent = invalid ? 'Diskon tidak valid' : 'Potongan: ' + rp(values.discount);
   }
   function discountControls(value, type, index, invoice) {
     type = type || 'PERCENT';
@@ -2049,7 +2127,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     var input = invoice ? 'name="discount" aria-label="Diskon faktur"' : 'data-l="discount" aria-label="Diskon baris ' + (index + 1) + '"';
     var display = value ? (type === 'AMOUNT' ? NF.format(value) : String(value).replace('.', ',')) : '';
     return '<div class="discount-control"><select class="input" ' + select + '><option value="PERCENT"' + (type === 'PERCENT' ? ' selected' : '') + '>%</option><option value="AMOUNT"' + (type === 'AMOUNT' ? ' selected' : '') + '>Rp</option></select>' +
-      '<input class="input discount-value" inputmode="decimal" ' + input + ' value="' + esc(display) + '" placeholder="0"></div>' + (invoice ? '<span class="hint">Dihitung setelah diskon baris.</span>' : '<small data-disc-amount></small>');
+      '<input class="input discount-value" inputmode="decimal" ' + input + ' value="' + esc(display) + '" placeholder="0"></div>' + (invoice ? '<output class="discount-deduction" data-invoice-cut aria-live="polite">Rp0</output><span class="hint">Potongan faktur dihitung setelah diskon baris.</span>' : '');
   }
   function invoiceDiscountField(v) {
     var type = v.discountType || (v.discount !== undefined ? 'AMOUNT' : 'PERCENT');
@@ -2074,7 +2152,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     var raw = String(line.discount || 0).replace(',', '.');
     var invalid = line.discountType === 'PERCENT' ? !/^\d{1,3}(\.\d{1,2})?$/.test(raw) || Number(raw) > 100 : cut > base;
     if (input) input.setAttribute('aria-invalid', String(invalid));
-    if (note) { note.textContent = invalid ? 'Diskon tidak valid' : (cut ? '−' + rp(cut) : ''); note.classList.toggle('err-text', invalid); }
+    if (note) { note.textContent = invalid ? 'Diskon tidak valid' : rp(cut); note.classList.toggle('err-text', invalid); }
   }
   function detailLineSubtotal(line) {
     if (line.SUBTOTAL !== undefined && line.SUBTOTAL !== null) return line.SUBTOTAL;
@@ -2098,16 +2176,10 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       var select = $('[data-l=productId],[data-l=item]', row), id = select.value.replace(/^P:/, '');
       var product = (products || []).filter(function (p) { return p.id === id; })[0];
       var basePrice = product ? (price.dataset.l === 'unitPrice' ? product.SELLING_PRICE : product.PURCHASE_PRICE) || 0 : 0;
-      factor.dataset.previousFactor = factor.value || '1';
-      function adjustUnitPrice() {
-        var previous = parseMoney(factor.dataset.previousFactor), current = parseMoney(factor.value);
-        if (current < 1) return;
-        if (basePrice && parseMoney(price.value) === basePrice * previous) price.value = NF.format(basePrice * current);
-        factor.dataset.previousFactor = String(current);
-      }
-      factor.addEventListener('input', adjustUnitPrice);
       unit.addEventListener('change', function () {
-        factor.value = unit.options[unit.selectedIndex].dataset.factor; adjustUnitPrice();
+        factor.value = unit.options[unit.selectedIndex].dataset.factor;
+        price.value = Number(factor.value) === 1 && basePrice ? NF.format(basePrice) : '';
+        price.placeholder = 'Harga per ' + selectedUnit(row);
       });
     });
   }
@@ -2116,7 +2188,8 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       var line = lines[i] || {}, id = line.productId || (line.item || '').slice(2);
       var product = (products || []).filter(function (p) { return p.id === id; })[0];
       var hint = $('[data-unit-hint]', tr);
-      if (hint) hint.textContent = (line.qty || 0) + ' ' + (line.unit || (product && product.UNIT) || 'PCS') + ' = ' + ((line.qty || 0) * (line.unitFactor || 0)) + ' ' + ((product && product.UNIT) || 'PCS');
+      if (hint) { var baseQty = (line.qty || 0) * (line.unitFactor || 1); hint.textContent = '1 ' + (line.unit || 'PCS') + ' = ' + (line.unitFactor || 1) + ' ' + ((product && product.UNIT) || 'PCS') + ' · Jumlah: ' + NF.format(baseQty); var q = $('[data-l=qty]', tr); q.setAttribute('aria-invalid', String(!Number.isInteger(Math.round(baseQty * 1000) / 1000))); }
+      var price = $('[data-l=unitPrice],[data-l=unitCost]', tr); if (price) price.placeholder = 'Harga per ' + (line.unit || 'PCS'); var priceHint = $('[data-price-unit]', tr); if (priceHint) priceHint.textContent = 'Harga untuk 1 ' + (line.unit || 'PCS') + (line.unitFactor > 1 ? ' · isi sesuai kesepakatan' : '');
     });
   }
   function vatFields(v, type) {
@@ -2134,7 +2207,8 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     return tax;
   }
   function openSalesForm(existing, preset) {
-    loadOpts().then(function (o) {
+    (existing ? loadOpts() : loadEntryOptions('SALES')).then(function (o) {
+      if (!o) return;
       var v = Object.assign({ date: today(), lines: [{}], paymentAccount: '1110' }, preset || {}, existing ? existing.input : {});
       var att = existing ? existing.attachments.slice() : [];
       var body = '<div class="form-grid" id="sf">' +
@@ -2142,7 +2216,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         '<div class="field"><span>Pelanggan</span><div class="row" style="flex-wrap:nowrap"><select class="input" name="customerId">' + optList(o.customers, v.customerId, '— Umum / tanpa nama —') + '</select>' + (canInput() ? '<button class="btn" type="button" id="sfNewCust" title="Pelanggan baru">' + icon('plus') + '</button>' : '') + '</div></div>' +
         '<label class="field"><span>Marketplace</span><select class="input" name="marketplaceId">' + optList(o.marketplaces, v.marketplaceId, '— Penjualan langsung —') + '</select></label>' +
         '<label class="field" id="sfOrder"><span>No. order marketplace</span><input class="input" name="marketplaceOrderId" value="' + esc(v.marketplaceOrderId) + '"></label>' +
-        '<div class="full"><table class="t lines" id="sfLines"><thead><tr><th>Nama produk</th><th class="num" style="width:72px">Qty</th><th style="width:150px">Satuan</th><th class="num" style="width:125px">Harga per qty</th><th class="num" style="width:110px">Diskon</th><th style="width:36px"></th><th class="num" style="width:130px">Subtotal setelah diskon</th></tr></thead><tbody></tbody></table>' +
+        '<div class="full"><table class="t lines" id="sfLines"><thead><tr><th>Nama produk</th><th class="num" style="width:72px">Qty</th><th style="width:150px">Satuan</th><th class="num" style="width:125px">Harga per qty</th><th class="num" style="width:140px">Diskon</th><th class="num" style="width:120px">Potongan (Rp)</th><th style="width:36px"></th><th class="num" style="width:130px">Subtotal setelah diskon</th></tr></thead><tbody></tbody></table>' +
         '<button class="btn sm" type="button" id="sfAdd" style="margin-top:8px">' + icon('plus') + 'Tambah produk</button></div>' +
         vatFields(v, 'keluaran') +
         invoiceDiscountField(v) +
@@ -2161,10 +2235,10 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       function drawLines() {
         $('#sfLines tbody', root).innerHTML = lines.map(function (l, i) {
           var product = o.products.filter(function (p) { return p.id === l.productId; })[0];
-          return '<tr data-i="' + i + '"><td><select class="input" data-l="productId">' + optList(o.products, l.productId, 'Pilih produk…', productChoiceLabel) + '</select></td>' +
-            '<td><input class="input money" data-l="qty" value="' + (l.qty || '') + '" placeholder="1"></td>' + unitCell(l, product, i) +
-            '<td><input class="input money" data-l="unitPrice" value="' + (l.unitPrice ? NF.format(l.unitPrice) : '') + '"></td>' +
-            '<td class="transaction-discount">' + discountControls(l.discount, l.discountType, i, false) + '</td>' +
+          return '<tr data-i="' + i + '"><td><select class="input" data-l="productId">' + selectedProductOption(o.products, l.productId, false) + '</select></td>' +
+            '<td><input class="input quantity" inputmode="decimal" data-l="qty" value="' + String(l.qty || '').replace('.', ',') + '" placeholder="1"></td>' + unitCell(l, product, i) +
+            '<td><input class="input money" data-l="unitPrice" value="' + (l.unitPrice ? NF.format(l.unitPrice) : '') + '"><small class="hint" data-price-unit></small></td>' +
+            '<td class="transaction-discount">' + discountControls(l.discount, l.discountType, i, false) + '</td><td class="discount-deduction"><output data-disc-amount>Rp0</output></td>' +
             '<td><button class="icon-btn" type="button" data-rm="' + i + '">' + icon('x') + '</button></td><td class="num line-subtotal" data-tot></td></tr>';
         }).join('');
         bindMoney(root);
@@ -2172,17 +2246,18 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         $$('[data-l=productId]', root).forEach(function (s) { s.onchange = function () {
           readLines(); var i = +s.closest('tr').dataset.i; var p = o.products.filter(function (x) { return x.id === s.value; })[0];
           lines[i].unit = p ? p.UNIT || 'PCS' : ''; lines[i].unitFactor = 1;
-          if (p && !lines[i].unitPrice) lines[i].unitPrice = p.SELLING_PRICE || 0;
+          lines[i].unitPrice = p ? p.SELLING_PRICE || 0 : 0;
           if (p && !lines[i].qty) lines[i].qty = 1;
           drawLines(); update();
         }; });
-        bindProductPickers(root);
+        bindProductPickers(root, o.products);
         bindUnitPrices(root, o.products);
         bindDiscountInputs(root);
+        bindUnitRefresh(root, function (fresh) { readLines(); o = fresh; drawLines(); update(); });
       }
       function readLines() {
         lines = $$('#sfLines tbody tr', root).map(function (tr) {
-          return { productId: $('[data-l=productId]', tr).value, qty: parseMoney($('[data-l=qty]', tr).value), unitPrice: parseMoney($('[data-l=unitPrice]', tr).value), discount: discountValue($('[data-l=discount]', tr), $('[data-l=discountType]', tr).value), discountType: $('[data-l=discountType]', tr).value, unit: selectedUnit(tr), unitFactor: parseMoney($('[data-l=unitFactor]', tr).value) };
+          return { productId: $('[data-l=productId]', tr).value, qty: parseQty($('[data-l=qty]', tr).value), unitPrice: parseMoney($('[data-l=unitPrice]', tr).value), discount: discountValue($('[data-l=discount]', tr), $('[data-l=discountType]', tr).value), discountType: $('[data-l=discountType]', tr).value, unit: selectedUnit(tr), unitFactor: parseMoney($('[data-l=unitFactor]', tr).value) };
         });
       }
       function collect() {
@@ -2197,9 +2272,10 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         var x = collect();
         $('#sfOrder', root).classList.toggle('hidden', !x.marketplaceId); $('#sfFee', root).classList.toggle('hidden', !x.marketplaceId);
         var sub = 0, ld = 0, rev = {};
-        $$('#sfLines tbody tr', root).forEach(function (tr, i) { var l = lines[i] || {}; var t = (l.qty || 0) * (l.unitPrice || 0) - discountAmount((l.qty || 0) * (l.unitPrice || l.unitCost || 0), l.discount, l.discountType); $('[data-tot]', tr).textContent = l.productId ? rp(t) : ''; discountNote(tr, l, (l.qty || 0) * (l.unitPrice || 0), (l.qty || 0) * (l.unitPrice || 0) - t); });
-        x.lines.forEach(function (l) { sub += (l.qty || 0) * (l.unitPrice || 0); ld += discountAmount((l.qty || 0) * (l.unitPrice || 0), l.discount, l.discountType); });
+        $$('#sfLines tbody tr', root).forEach(function (tr, i) { var l = lines[i] || {}; var t = lineGross(l.qty, l.unitPrice) - discountAmount(lineGross(l.qty, l.unitPrice || l.unitCost), l.discount, l.discountType); $('[data-tot]', tr).textContent = l.productId ? rp(t) : ''; discountNote(tr, l, lineGross(l.qty, l.unitPrice), lineGross(l.qty, l.unitPrice) - t); });
+        x.lines.forEach(function (l) { sub += lineGross(l.qty, l.unitPrice); ld += discountAmount(lineGross(l.qty, l.unitPrice), l.discount, l.discountType); });
         x.discount = discountAmount(sub - ld, x.discountValue, x.discountType);
+        updateInvoiceDiscount(root, sub - ld, x);
         var taxable = Math.max(0, sub - ld - x.discount), tax = updateVat(root, x, taxable);
         var total = sub - ld - x.discount + x.shippingIncome + tax, net = total - x.marketplaceFee - x.otherFee;
         updateUnitHints(root, lines, o.products);
@@ -2220,7 +2296,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         if (mk) $('[name=paymentAccount]', root).value = mk.RECEIVABLE_ACCOUNT;
         update();
       };
-      $('#sfAdd', root).onclick = function () { readLines(); lines.push({}); drawLines(); };
+      $('#sfAdd', root).onclick = function () { readLines(); lines.push({}); drawLines(); update(); };
       if ($('#sfNewCust', root)) $('#sfNewCust', root).onclick = function () { quickAdd('customer', function (id) { o = S.opts; $('[name=customerId]', root).innerHTML = optList(o.customers, id, '— Umum / tanpa nama —'); }); };
       root.addEventListener('input', update); root.addEventListener('change', update);
       drawLines(); bindMoney(root); attachWidget($('#sfAtt', root), att); update();
@@ -2230,7 +2306,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
   /* Compact product chooser. Keep the original select as the transaction value source. */
   function productChoiceLabel(p) { return p.SKU + ' · ' + p.name + (p.MASTER_BUNDLE ? (p.MASTER_BUNDLE.type === 'MULTIPACK' ? ' · MP / Multipack' : ' · BD / Paket kombinasi') : ''); }
   var closeProductPicker = null;
-  function bindProductPickers(root) {
+  function bindProductPickers(root, products) {
     $$('select[data-l="productId"],select[data-l="item"]', root).forEach(function (select, index) {
       if (select.dataset.searchPicker) return;
       select.dataset.searchPicker = '1';
@@ -2250,7 +2326,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         var search = $('input', popup), list = $('.product-picker-results', popup), count = $('.product-picker-count', popup);
         trigger.setAttribute('aria-controls', id); trigger.setAttribute('aria-expanded', 'true');
         search.setAttribute('role', 'combobox'); search.setAttribute('aria-controls', id); search.setAttribute('aria-expanded', 'true'); search.setAttribute('aria-autocomplete', 'list');
-        var entries = Array.prototype.map.call(select.options, function (o) { return { value: o.value, text: o.textContent, displayName: o.getAttribute('data-display-name') || o.textContent, disabled: o.disabled, key: o.textContent.toLocaleLowerCase('id') }; });
+        var entries = products ? productEntries(products, select.dataset.l === 'item') : Array.prototype.map.call(select.options, function (o) { return { value: o.value, text: o.textContent, displayName: o.getAttribute('data-display-name') || o.textContent, disabled: o.disabled, key: o.textContent.toLocaleLowerCase('id') }; });
         var visible = [], active = -1;
         function close(focus) {
           popup.remove(); trigger.setAttribute('aria-expanded', 'false'); trigger.removeAttribute('aria-controls');
@@ -2262,6 +2338,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         function resize() { close(false); }
         function choose(i) {
           if (!visible[i] || visible[i].disabled) return;
+          if (products) select.innerHTML = '<option value="' + esc(visible[i].value) + '" data-display-name="' + esc(visible[i].displayName) + '">' + esc(visible[i].text) + '</option>';
           select.value = visible[i].value; trigger.textContent = visible[i].displayName; trigger.title = visible[i].displayName;
           close(true); select.dispatchEvent(new Event('change', { bubbles: true }));
         }
@@ -2303,19 +2380,17 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
 
   /* ---------- Form Pembelian ---------- */
   function openPurchaseForm(existing, preset) {
-    loadOpts().then(function (o) {
+    (existing ? loadOpts() : loadEntryOptions('PURCHASE')).then(function (o) {
+      if (!o) return;
       var v = Object.assign({ date: today(), lines: [{}], paymentAccount: '1120' }, preset || {}, existing ? existing.input : {});
       var att = existing ? existing.attachments.slice() : [];
-      var itemOpts = function (sel) {
-        return '<option value="">Pilih produk / akun…</option><optgroup label="Produk (stok)">' + (o.products || []).filter(function (p) { return p.IS_STOCK_ITEM !== false; }).map(function (p) { return '<option value="P:' + esc(p.id) + '" data-display-name="' + esc(p.name) + '"' + (sel === 'P:' + p.id ? ' selected' : '') + '>' + esc(p.SKU + ' · ' + p.name) + '</option>'; }).join('') +
-          '</optgroup><optgroup label="Akun biaya / lainnya">' + accountsOf(['OPEX', 'OTHER_EXPENSE', 'PREPAID']).map(function (a) { return '<option value="A:' + a.code + '" data-display-name="' + esc(a.name) + '"' + (sel === 'A:' + a.code ? ' selected' : '') + '>' + esc(a.code + ' · ' + a.name) + '</option>'; }).join('') + '</optgroup>';
-      };
+      var itemOpts = function (sel) { return selectedProductOption(o.products, sel, true); };
       var body = '<div class="form-grid" id="pf">' +
         '<label class="field"><span>Tanggal *</span><input class="input" type="date" name="date" value="' + esc(v.date) + '"></label>' +
         '<div class="field"><span>Pemasok</span><div class="row" style="flex-wrap:nowrap"><select class="input" name="supplierId">' + optList(o.suppliers, v.supplierId, '— Pilih pemasok —') + '</select>' + (canInput() ? '<button class="btn" type="button" id="pfNewSup">' + icon('plus') + '</button>' : '') + '</div></div>' +
         '<label class="field"><span>No. faktur pemasok</span><input class="input" name="supplierInvoice" value="' + esc(v.supplierInvoice) + '"></label>' +
         '<label class="field"><span>Dibayar dari / dicatat sebagai *</span><select class="input" name="paymentAccount">' + options(settleAccounts(['PAYABLE']), v.paymentAccount) + '</select></label>' +
-        '<div class="full"><table class="t lines" id="pfLines"><thead><tr><th>Nama produk / akun</th><th class="num" style="width:72px">Qty</th><th style="width:150px">Satuan</th><th class="num" style="width:125px">Harga per qty</th><th class="num" style="width:110px">Diskon</th><th style="width:36px"></th><th class="num" style="width:130px">Subtotal setelah diskon</th></tr></thead><tbody></tbody></table>' +
+        '<div class="full"><table class="t lines" id="pfLines"><thead><tr><th>Nama produk / akun</th><th class="num" style="width:72px">Qty</th><th style="width:150px">Satuan</th><th class="num" style="width:125px">Harga per qty</th><th class="num" style="width:140px">Diskon</th><th class="num" style="width:120px">Potongan (Rp)</th><th style="width:36px"></th><th class="num" style="width:130px">Subtotal setelah diskon</th></tr></thead><tbody></tbody></table>' +
         '<button class="btn sm" type="button" id="pfAdd" style="margin-top:8px">' + icon('plus') + 'Tambah baris</button></div>' +
         invoiceDiscountField(v) +
         '<label class="field"><span>Ongkos kirim</span><input class="input money" name="shippingCost" value="' + (v.shippingCost ? NF.format(v.shippingCost) : '') + '" placeholder="0"></label>' +
@@ -2331,8 +2406,8 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       function drawLines() {
         $('#pfLines tbody', root).innerHTML = lines.map(function (l, i) {
           var product = (o.products || []).filter(function (p) { return 'P:' + p.id === l.item; })[0];
-          return '<tr data-i="' + i + '"><td><select class="input" data-l="item">' + itemOpts(l.item) + '</select></td><td><input class="input money" data-l="qty" value="' + (l.qty || '') + '" placeholder="1"></td>' + unitCell(l, product, i) +
-            '<td><input class="input money" data-l="unitCost" value="' + (l.unitCost ? NF.format(l.unitCost) : '') + '"></td><td class="transaction-discount">' + discountControls(l.discount, l.discountType, i, false) + '</td>' +
+          return '<tr data-i="' + i + '"><td><select class="input" data-l="item">' + itemOpts(l.item) + '</select></td><td><input class="input quantity" inputmode="decimal" data-l="qty" value="' + String(l.qty || '').replace('.', ',') + '" placeholder="1"></td>' + unitCell(l, product, i) +
+            '<td><input class="input money" data-l="unitCost" value="' + (l.unitCost ? NF.format(l.unitCost) : '') + '"><small class="hint" data-price-unit></small></td><td class="transaction-discount">' + discountControls(l.discount, l.discountType, i, false) + '</td><td class="discount-deduction"><output data-disc-amount>Rp0</output></td>' +
             '<td><button class="icon-btn" type="button" data-rm="' + i + '">' + icon('x') + '</button></td><td class="num line-subtotal" data-tot></td></tr>';
         }).join('');
         bindMoney(root);
@@ -2340,30 +2415,32 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         $$('[data-l=item]', root).forEach(function (s) { s.onchange = function () {
           readLines(); var i = +s.closest('tr').dataset.i; var p = s.value.indexOf('P:') === 0 ? o.products.filter(function (x) { return 'P:' + x.id === s.value; })[0] : null;
           lines[i].unit = p ? p.UNIT || 'PCS' : ''; lines[i].unitFactor = 1;
-          if (p && !lines[i].unitCost) lines[i].unitCost = p.PURCHASE_PRICE || 0;
+          lines[i].unitCost = p ? p.PURCHASE_PRICE || 0 : 0;
           if (!lines[i].qty) lines[i].qty = 1;
           drawLines(); update();
         }; });
-        bindProductPickers(root);
+        bindProductPickers(root, o.products);
         bindUnitPrices(root, o.products);
         bindDiscountInputs(root);
+        bindUnitRefresh(root, function (fresh) { readLines(); o = fresh; drawLines(); update(); });
       }
-      function readLines() { lines = $$('#pfLines tbody tr', root).map(function (tr) { return { item: $('[data-l=item]', tr).value, qty: parseMoney($('[data-l=qty]', tr).value), unitCost: parseMoney($('[data-l=unitCost]', tr).value), discount: discountValue($('[data-l=discount]', tr), $('[data-l=discountType]', tr).value), discountType: $('[data-l=discountType]', tr).value, unit: selectedUnit(tr), unitFactor: parseMoney($('[data-l=unitFactor]', tr).value) }; }); }
+      function readLines() { lines = $$('#pfLines tbody tr', root).map(function (tr) { return { item: $('[data-l=item]', tr).value, qty: parseQty($('[data-l=qty]', tr).value), unitCost: parseMoney($('[data-l=unitCost]', tr).value), discount: discountValue($('[data-l=discount]', tr), $('[data-l=discountType]', tr).value), discountType: $('[data-l=discountType]', tr).value, unit: selectedUnit(tr), unitFactor: parseMoney($('[data-l=unitFactor]', tr).value) }; }); }
       function collect() {
         readLines();
         return { date: val(root, 'date'), supplierId: val(root, 'supplierId'), supplierInvoice: val(root, 'supplierInvoice'), paymentAccount: val(root, 'paymentAccount'),
           lines: lines.filter(function (l) { return l.item || l.qty || l.unitCost; }).map(function (l) {
-            return { productId: l.item.indexOf('P:') === 0 ? l.item.slice(2) : '', expenseAccount: l.item.indexOf('A:') === 0 ? l.item.slice(2) : '', qty: l.qty || 1, unitCost: l.unitCost, discount: l.discount, discountValue: l.discount, discountType: l.discountType, unit: l.unit, unitFactor: l.unitFactor };
+            return { productId: l.item.indexOf('P:') === 0 ? l.item.slice(2) : '', expenseAccount: l.item.indexOf('A:') === 0 ? l.item.slice(2) : '', qty: l.qty, unitCost: l.unitCost, discount: l.discount, discountValue: l.discount, discountType: l.discountType, unit: l.unit, unitFactor: l.unitFactor };
           }),
           vatEnabled: $('[name=vatEnabled]', root).checked, vatMode: $('[name=tax]', root).dataset.vatMode,
           discount: discountValue($('[name=discount]', root), val(root, 'discountType')), discountValue: discountValue($('[name=discount]', root), val(root, 'discountType')), discountType: val(root, 'discountType'), shippingCost: moneyVal(root, 'shippingCost'), tax: moneyVal(root, 'tax'), reference: val(root, 'reference'), notes: val(root, 'notes'),
           attachmentIds: att.map(function (a) { return a.id; }) };
       }
       function update() {
-        var x = collect(), sub = x.lines.reduce(function (s, l) { return s + l.qty * (l.unitCost || 0) - discountAmount((l.qty || 0) * (l.unitPrice || l.unitCost || 0), l.discount, l.discountType); }, 0);
-        $$('#pfLines tbody tr', root).forEach(function (tr, i) { var l = lines[i] || {}, grossLine = (l.qty || 1) * (l.unitCost || 0), cut = discountAmount(grossLine, l.discount, l.discountType); $('[data-tot]', tr).textContent = l.item ? rp(grossLine - cut) : ''; discountNote(tr, l, grossLine, cut); });
-        var gross = x.lines.reduce(function (n, l) { return n + l.qty * (l.unitCost || 0); }, 0);
+        var x = collect(), sub = x.lines.reduce(function (s, l) { return s + lineGross(l.qty, l.unitCost) - discountAmount(lineGross(l.qty, l.unitPrice || l.unitCost), l.discount, l.discountType); }, 0);
+        $$('#pfLines tbody tr', root).forEach(function (tr, i) { var l = lines[i] || {}, grossLine = lineGross(l.qty, l.unitCost), cut = discountAmount(grossLine, l.discount, l.discountType); $('[data-tot]', tr).textContent = l.item ? rp(grossLine - cut) : ''; discountNote(tr, l, grossLine, cut); });
+        var gross = x.lines.reduce(function (n, l) { return n + lineGross(l.qty, l.unitCost); }, 0);
         x.discount = discountAmount(sub, x.discountValue, x.discountType);
+        updateInvoiceDiscount(root, sub, x);
         x.tax = updateVat(root, x, Math.max(0, sub - x.discount));
         updateUnitHints(root, lines, o.products);
         $('#pfSum', root).innerHTML = sumRow('Subtotal', gross) + (gross - sub ? sumRow('Diskon baris', -(gross - sub)) : '') + (x.discount ? sumRow('Diskon faktur', -x.discount) : '') + (x.shippingCost ? sumRow('Ongkos kirim', x.shippingCost) : '') + sumRow('Subtotal setelah diskon', sub - x.discount) + (x.tax ? sumRow('PPN Masukan (11%)', x.tax) : '') +
@@ -2373,7 +2450,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         var supplier = (o.suppliers || []).filter(function (p) { return p.id === val(root, 'supplierId'); })[0];
         $('[name=vatEnabled]', root).checked = !!(supplier && supplier.VAT_REGISTERED); $('[name=tax]', root).dataset.vatMode = 'AUTO11'; update();
       };
-      $('#pfAdd', root).onclick = function () { readLines(); lines.push({}); drawLines(); };
+      $('#pfAdd', root).onclick = function () { readLines(); lines.push({}); drawLines(); update(); };
       if ($('#pfNewSup', root)) $('#pfNewSup', root).onclick = function () { quickAdd('supplier', function (id) { o = S.opts; $('[name=supplierId]', root).innerHTML = optList(o.suppliers, id, '— Pilih pemasok —'); }); };
       root.addEventListener('input', update); root.addEventListener('change', update);
       drawLines(); bindMoney(root); attachWidget($('#pfAtt', root), att); update();
@@ -3646,10 +3723,11 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     stickyOffsetFrame = requestAnimationFrame(function () {
       stickyOffsetFrame = 0;
       var boundary = Math.max($('.ph').getBoundingClientRect().bottom, $('.mtop').getBoundingClientRect().bottom);
-      $$('.table-scroll').forEach(function (wrap) {
+      var offsets = $$('.table-scroll').map(function (wrap) {
         var offset = wrap.closest('.drawer, .dialog') ? 0 : Math.max(0, boundary - wrap.getBoundingClientRect().top);
-        wrap.style.setProperty('--table-header-offset', offset + 'px');
+        return { wrap: wrap, value: offset + 'px' };
       });
+      offsets.forEach(function (x) { if (x.wrap.style.getPropertyValue('--table-header-offset') !== x.value) x.wrap.style.setProperty('--table-header-offset', x.value); });
     });
   }
   function prepareStickyTables(root) {
