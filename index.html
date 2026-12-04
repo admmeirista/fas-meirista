@@ -677,6 +677,10 @@
     .tx-detail #efLines td:last-child { position:absolute; right:10px; top:34px; }
     .aging-buckets { grid-template-columns:repeat(2,minmax(0,1fr)); }
   }
+  .recon-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  #opFields { border:0; padding:0; margin:16px 0; min-width:0; }
+  .recon-grid .card { min-width:0; }
+  @media (max-width:900px) { .recon-grid { grid-template-columns:minmax(0,1fr); } }
 </style>
 
   <link rel="manifest" href="manifest.webmanifest">
@@ -688,7 +692,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="c6e4c42-a423f292";</script>
+  <script>window.MFAS_API_URL="https://script.google.com/macros/s/AKfycbwEGUWcoMs_SX_XVmDS_2MPzyhrWt0bK46SCMItN0DA2X26cg0MaokMGGP8u0gG-z4/exec";window.MFAS_BUILD="de5e496-26992562";</script>
 </head>
 <body>
   <div class="bar-loader" id="loader"></div>
@@ -721,7 +725,7 @@
           <div class="auth-help" id="loginHelp"></div>
         </form>
       </div>
-      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.16.0</div>
+      <div class="auth-tag">MEIRISTA FINANCIAL &amp; ACCOUNTING SYSTEM · v0.17.0</div>
     </section>
   </div>
 
@@ -993,7 +997,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     document.body.classList.remove('form-page-open');
     if (then) then(); else go(back);
   }
-  window.addEventListener('beforeunload', function (e) { if (page && page.isDirty && page.isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', function (e) { if (S.inlineDirty || $('#overlay') && $('#overlay').dataset.busy || page && page.isDirty && page.isDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
   /** Dialog konfirmasi. opts: {title, message, confirm, danger, reason (label), reasonRequired} → Promise<{reason}|null> */
   function ask(opts) {
@@ -1134,6 +1138,8 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     { id: 'purchases', label: 'Pembelian', icon: 'asset', level: 'VIEW', sec: 'Transaksi' },
     { id: 'expenses', label: 'Biaya', icon: 'trx', level: 'VIEW', sec: 'Transaksi' },
     { id: 'cashbank', label: 'Kas & Bank', icon: 'wallet', level: 'VIEW', sec: 'Transaksi' },
+    { id: 'operations', label: 'Retur & Uang Muka', icon: 'receipt', level: 'VIEW', sec: 'Transaksi' },
+    { id: 'bankrecon', label: 'Rekonsiliasi Bank', icon: 'wallet', level: 'VIEW', sec: 'Transaksi' },
     { id: 'import', label: 'Import Shopee', icon: 'upload', level: 'VIEW', sec: 'Transaksi' },
     { id: 'stock', label: 'Stok', icon: 'asset', level: 'VIEW', sec: 'Persediaan' },
     { id: 'adjustments', label: 'Penyesuaian', icon: 'pen', level: 'VIEW', sec: 'Persediaan' },
@@ -1247,6 +1253,8 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
 
   var VIEWS = {};
   function go(view, params) {
+    if($('#overlay').dataset.busy){toast('Impor sedang diproses. Tunggu sampai selesai.','err');return;}
+    if(S.inlineDirty){ask({title:'Perubahan belum disimpan',message:'Simpan terlebih dahulu atau tinggalkan perubahan pada formulir ini.',confirm:'Tinggalkan perubahan'}).then(function (ok) {if(ok){S.inlineDirty=false;go(view,params);}});return;}
     if (page) { closePage(false, function () { go(view, params); }); return; }
     var n = NAV.filter(function (x) { return x.id === view; })[0];
     if (!n || !allowed(n.level)) { view = 'dashboard'; n = NAV[0]; }
@@ -1527,8 +1535,8 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       return '<option value="' + esc(x.id) + '"' + (labelFn === productChoiceLabel ? ' data-display-name="' + esc(x.name) + '"' : '') + (x.id === sel ? ' selected' : '') + '>' + esc(labelFn ? labelFn(x) : x.name) + '</option>';
     }).join('');
   }
-  function settleAccounts(groups) { return cashAccounts().concat(accountsOf(groups)).filter(function (a) { return [S.boot.systemAccounts.ACC_VAT_IN, S.boot.systemAccounts.ACC_VAT_OUT].indexOf(a.code) < 0; }); }
-  function expenseAccounts() { return accountsOf(['OPEX', 'OTHER_EXPENSE', 'PREPAID']).filter(function (a) { return [S.boot.systemAccounts.ACC_VAT_IN, S.boot.systemAccounts.ACC_VAT_OUT].indexOf(a.code) < 0; }); }
+  function settleAccounts(groups) { return cashAccounts().concat(accountsOf(groups)).filter(function (a) { return [S.boot.systemAccounts.ACC_VAT_IN, S.boot.systemAccounts.ACC_VAT_OUT, '1440', '2230'].indexOf(a.code) < 0; }); }
+  function expenseAccounts() { return accountsOf(['OPEX', 'OTHER_EXPENSE', 'PREPAID']).filter(function (a) { return [S.boot.systemAccounts.ACC_VAT_IN, S.boot.systemAccounts.ACC_VAT_OUT, '1440', '2230'].indexOf(a.code) < 0; }); }
 
   /* ---------- Daftar dokumen (generik) ---------- */
   function docListView(type) {
@@ -1638,9 +1646,32 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
   var IMPORT_PII = /penerima|telepon|phone|alamat|address|kota|kabupaten|provinsi|kode pos|postal|zip|catatan|note|email|nik\b/i;
   var IMPORT_ORDER_HDR = /^(no\.?\s*pesanan|nomor pesanan|order id|order sn)$/i;
   function bufHex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  var zipLoading=null;
+  function loadZip() {
+    if(window.JSZip)return Promise.resolve(window.JSZip);if(zipLoading)return zipLoading;
+    zipLoading=new Promise(function (resolve,reject) {var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.integrity='sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG';s.crossOrigin='anonymous';s.onload=function () {resolve(window.JSZip);};s.onerror=function () {zipLoading=null;s.remove();reject(new Error('Pembaca ZIP gagal dimuat.'));};document.head.appendChild(s);});return zipLoading;
+  }
+  function readMarketplaceZip(file) {
+    return Promise.all([loadZip(),file.arrayBuffer()]).then(function (r) {
+      var Z=r[0],buf=r[1];return Z.loadAsync(buf).then(function (zip) {
+        var names=Object.keys(zip.files).filter(function (n) {return !zip.files[n].dir && /\.(xlsx|xls|csv)$/i.test(n) && !/(^|\/)__MACOSX\//.test(n);}).sort();
+        if(!names.length || names.length>10)throw new Error('ZIP harus berisi 1–10 file Excel/CSV Shopee.');
+        var combined=null,chain=Promise.resolve(),totalBytes=0;
+        names.forEach(function (name) {chain=chain.then(function () {return zip.file(name).async('uint8array');}).then(function (data) {
+          totalBytes+=data.byteLength;if(data.byteLength>15*1024*1024 || totalBytes>50*1024*1024)throw new Error('Isi ZIP terlalu besar. Batasi total file terurai 50 MB.');
+          return readMarketplaceFile(new File([data],name.split('/').pop()));
+        }).then(function (f) {
+          if(!combined)combined=f;else{if(JSON.stringify(combined.table[combined.headerRow])!==JSON.stringify(f.table[f.headerRow]))throw new Error('Header antar file ZIP berbeda. Impor file tersebut secara terpisah.');combined.table=combined.table.concat(f.table.slice(f.headerRow+1));}
+          if(combined.table.length>20000)throw new Error('Maksimal 20.000 baris untuk satu ZIP.');
+        });});
+        return chain.then(function () {return crypto.subtle.digest('SHA-256',buf).then(function (hash) {combined.fileName=file.name+' ('+names.length+' bagian)';combined.fileHash=bufHex(hash);combined.parts=names;return combined;});});
+      });
+    });
+  }
   /** Baca file CSV/XLSX → {table (array of arrays), fileName, fileHash, sheet}. */
   function readMarketplaceFile(file) {
     if (file.size > 15 * 1024 * 1024) return Promise.reject(new Error('Ukuran file maksimal 15 MB.'));
+    if(/\.zip$/i.test(file.name))return readMarketplaceZip(file);
     var isCsv = /\.csv$/i.test(file.name);
     return Promise.all([loadXlsx(), file.arrayBuffer()]).then(function (r) {
       var X = r[0], buf = r[1];
@@ -1648,7 +1679,11 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       var wb = X.read(buf, { type: 'array', raw: isCsv, cellDates: false });
       var pick = null;
       wb.SheetNames.some(function (name) {
-        var aoa = X.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '', blankrows: false });
+        var sheet=wb.Sheets[name],range=null;
+        // Shopee exports can declare A1:A1 while actual cells span thousands of rows.
+        Object.keys(sheet).forEach(function (key) {if(!/^[A-Z]+[0-9]+$/.test(key))return;var c=X.utils.decode_cell(key);if(c.r>=20000 || c.c>=150)throw new Error('File melebihi 20.000 baris / 150 kolom.');if(!range)range={s:{r:c.r,c:c.c},e:{r:c.r,c:c.c}};else{range.s.r=Math.min(range.s.r,c.r);range.s.c=Math.min(range.s.c,c.c);range.e.r=Math.max(range.e.r,c.r);range.e.c=Math.max(range.e.c,c.c);}});
+        if(range)sheet['!ref']=X.utils.encode_range(range);
+        var aoa = X.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: '', blankrows: false });
         for (var i = 0; i < Math.min(aoa.length, 30); i++) {
           if ((aoa[i] || []).some(function (c) { return IMPORT_ORDER_HDR.test(String(c).trim()); })) { pick = { sheet: name, table: aoa, header: i }; return true; }
         }
@@ -1661,7 +1696,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         (pick.table[pick.header] || []).forEach(function (h, i) { if (IMPORT_PII.test(String(h)) && !/username/i.test(String(h))) pii.push(i); });
         for (var k = pick.header + 1; k < pick.table.length; k++) pii.forEach(function (c) { if (pick.table[k]) pick.table[k][c] = ''; });
       }
-      return hashP.then(function (hash) { return { table: pick.table, fileName: file.name, fileHash: hash, sheet: pick.sheet }; });
+      return hashP.then(function (hash) { return { table: pick.table,headerRow:Math.max(0,pick.header), fileName: file.name, fileHash: hash, sheet: pick.sheet }; });
     });
   }
 
@@ -1675,11 +1710,13 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
   function tagBadge(map, k) { var b = map[k] || ['DRAFT', k]; return '<span class="badge ' + b[0] + '">' + esc(b[1]) + '</span>'; }
 
   VIEWS['import'] = function (el) {
+    if($('#overlay').dataset.busy){toast('Impor sedang diproses. Tunggu sampai selesai.','err');return;}
     var st = S.state.imp = S.state.imp || { tab: canEntry() ? 'upload' : 'recon', mk: 'MKT-SHOPEE', dateBasis: 'ORDER', file: null, pv: null, statuses: null, filter: 'ALL', accountTo: '',
       recon: { preset: 'THIS_YEAR', status: 'UNSETTLED', search: '', page: 1 }, histPage: 1 };
-    var tabs = (canEntry() ? [['upload', 'Import File']] : []).concat([['recon', 'Rekonsiliasi Pencairan'], ['history', 'Riwayat Import']]);
+    var tabs = (canEntry() ? [['upload', 'Import File']] : []).concat([['recon', 'Rekonsiliasi Pencairan'], ['history', 'Riwayat Import']],isAdmin()?[['settings','Pengaturan akun & impor']]:[]);
     if (!tabs.some(function (t) { return t[0] === st.tab; })) st.tab = tabs[0][0];
-    loadOpts().then(function (o) {
+    loadOpts().then(function (o) {return call('import.settings',{marketplaceId:st.mk}).then(function (config) {return {o:o,config:config};});}).then(function (bundle) {
+      var o=bundle.o;st.config=bundle.config;if(st.configuredMk!==st.mk){st.dateBasis=st.config.IMPORT_DATE_BASIS || 'ORDER';st.accountTo=st.config.SETTLEMENT_ACCOUNT;st.configuredMk=st.mk;}
       var mks = o.marketplaces || [];
       if (!mks.some(function (m) { return m.id === st.mk; }) && mks.length) st.mk = mks[0].id;
       el.innerHTML = '<div class="row" style="margin-bottom:14px"><div class="tabs">' + tabs.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (st.tab === t[0] ? 'active' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div class="spacer"></div>' +
@@ -1689,16 +1726,24 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       var box = $('#impBody', el);
       if (st.tab === 'upload') importUpload(box, st);
       else if (st.tab === 'recon') importRecon(box, st);
-      else importHistory(box, st);
+      else if(st.tab==='settings')importSettings(box,st);else importHistory(box, st);
     }).catch(function (e) { el.innerHTML = errorBox(e, function () { VIEWS['import'](el); }); });
   };
 
+  function importSettings(box,st) {
+    var c=st.config,fields=[['RECEIVABLE_ACCOUNT','Piutang penjualan belum cair',['RECEIVABLE']],['SETTLEMENT_ACCOUNT','Saldo marketplace / rekening pencairan',['CASH']],['SALES_ACCOUNT','Pendapatan penjualan',['SALES']],['SHIPPING_INCOME_ACCOUNT','Pendapatan ongkir',['SALES','OTHER_INCOME']],['FEE_ACCOUNT','Biaya marketplace umum / fallback',['OPEX','OTHER_EXPENSE']],['ADMIN_FEE_ACCOUNT','Biaya administrasi / komisi',['OPEX','OTHER_EXPENSE']],['SERVICE_FEE_ACCOUNT','Biaya layanan',['OPEX','OTHER_EXPENSE']],['PROCESS_FEE_ACCOUNT','Biaya proses pesanan',['OPEX','OTHER_EXPENSE']],['TRANSACTION_FEE_ACCOUNT','Biaya transaksi',['OPEX','OTHER_EXPENSE']],['PROGRAM_FEE_ACCOUNT','Biaya program / kampanye / premi',['OPEX','OTHER_EXPENSE']],['AMS_FEE_ACCOUNT','Biaya AMS / afiliasi',['OPEX','OTHER_EXPENSE']],['SHIPPING_FEE_ACCOUNT','Potongan biaya pengiriman',['OPEX','OTHER_EXPENSE']],['REFUND_ACCOUNT','Koreksi finansial refund',['SALES_CONTRA']],['OTHER_FEE_ACCOUNT','Selisih kurang pencairan',['OPEX','OTHER_EXPENSE']],['OTHER_INCOME_ACCOUNT','Selisih lebih pencairan',['SALES','OTHER_INCOME']]];
+    function field(label,name,content) {return '<label class="field"><span>'+esc(label)+'</span>'+content+'</label>';}
+    function choice(name,label,list,fallback) {var selected=c[name] || fallback;return field(label,name,'<select class="input" name="'+name+'">'+list.map(function (x) {return '<option value="'+esc(x[0])+'"'+(selected===x[0]?' selected':'')+'>'+esc(x[1])+'</option>';}).join('')+'</select>');}
+    box.innerHTML='<div class="card card-b"><h3>Pengaturan '+esc(c.MARKETPLACE_NAME)+'</h3><p class="hint">Setiap toko memiliki pengaturan akun dan pemetaan SKU sendiri. Biaya rinci dibaca dari file Penghasilan; file Pesanan belum berisi biaya final. Cabang dan gudang belum tersedia pada versi ini.</p><div class="form-grid" id="marketSettings">'+field('Nama toko','MARKETPLACE_ACCOUNT','<input class="input" name="MARKETPLACE_ACCOUNT" value="'+esc(c.MARKETPLACE_ACCOUNT || '')+'">')+choice('IMPORT_DATE_BASIS','Tanggal penjualan',[['ORDER','Waktu pesanan dibuat'],['COMPLETED','Waktu pesanan selesai (wajib tersedia)']],'ORDER')+choice('IMPORT_STATUS_MODE','Status yang diizinkan',[['COMPLETED','Hanya selesai (disarankan)'],['IN_PROCESS','Selesai dan proses/dikirim yang dipilih']],'COMPLETED')+choice('IMPORT_VAT_MODE','PPN penjualan',[['NONE','Tanpa PPN'],['INCLUSIVE11','Harga barang sudah termasuk PPN 11%'],['EXCLUSIVE11','Tambahkan PPN 11% di luar harga barang']],'NONE')+field('Pelanggan default (opsional)','DEFAULT_CUSTOMER_ID','<select class="input" name="DEFAULT_CUSTOMER_ID">'+optList((S.opts || {}).customers || [],c.DEFAULT_CUSTOMER_ID,'Tanpa pelanggan individual; piutang marketplace')+'</select>')+fields.map(function (f) {var defaults={REFUND_ACCOUNT:S.boot.systemAccounts.ACC_SALES_DISCOUNT,OTHER_FEE_ACCOUNT:S.boot.systemAccounts.ACC_OTHER_SALES_FEE,OTHER_INCOME_ACCOUNT:S.boot.systemAccounts.ACC_OTHER_INCOME};var selected=c[f[0]] || defaults[f[0]] || (/FEE_ACCOUNT$/.test(f[0])?c.FEE_ACCOUNT:'');return field(f[1],f[0],'<select class="input" name="'+f[0]+'">'+options(f[2][0]==='CASH'?cashAccounts():accountsOf(f[2]),selected,'Gunakan akun default')+'</select>');}).join('')+field('Alasan perubahan *','reason','<textarea class="input" name="reason"></textarea>')+'</div><p class="hint">Refund pada file pencairan adalah koreksi finansial. Gunakan Retur barang untuk perubahan stok/HPP; selisih pencairan harus ditinjau, bukan diasumsikan semuanya biaya administrasi. Pajak berlaku pada barang setelah diskon; ongkir belum menjadi dasar PPN otomatis.</p><div class="err-text" id="marketSettingsError" role="alert"></div><button class="btn primary" id="saveMarketSettings">Simpan pengaturan</button></div>';
+    $('#marketSettings',box).addEventListener('input',function () {S.inlineDirty=true;});
+    $('#saveMarketSettings',box).onclick=function () {var data={};$$('#marketSettings [name]',box).forEach(function (i) {if(i.name!=='reason')data[i.name]=i.value;});var b=this;b.disabled=true;call('import.saveSettings',{marketplaceId:st.mk,rowVersion:c.ROW_VERSION,data:data,reason:val(box,'reason')},{write:true}).then(function () {S.inlineDirty=false;st.configuredMk='';st.file=null;st.pv=null;st.statuses=null;toast('Pengaturan akun marketplace tersimpan.','ok');VIEWS['import']($('#view'));}).catch(function (e) {$('#marketSettingsError',box).textContent=e.message;b.disabled=false;});};
+  }
   function importUpload(box, st) {
     box.innerHTML = '<div class="card"><div class="card-b">' +
       '<label class="drop" id="impDrop" style="display:block;border:2px dashed var(--line);border-radius:16px;padding:26px 18px;text-align:center;cursor:pointer;background:var(--bg-soft,#faf9f5)">' +
-      '<input type="file" id="impFile" accept=".xlsx,.xls,.csv" style="display:none">' +
+      '<input type="file" id="impFile" accept=".zip,.xlsx,.xls,.csv" style="display:none">' +
       '<div style="font-weight:800;font-size:15px">' + icon('upload') + ' Pilih atau tarik file ekspor Shopee</div>' +
-      '<div class="muted small" style="margin-top:6px">.xlsx atau .csv — file <b>Pesanan</b> (Pesanan Saya → Ekspor) atau <b>Penghasilan</b> (Keuangan → Penghasilan Saya → Dilepas → Ekspor). Jenis file dikenali otomatis.</div>' +
+      '<div class="muted small" style="margin-top:6px">.zip (beberapa bagian Excel), .xlsx atau .csv — file <b>Pesanan</b> (Pesanan Saya → Ekspor) atau <b>Penghasilan</b> (Keuangan → Penghasilan Saya → Dilepas → Ekspor). Jenis file dikenali otomatis.</div>' +
       (st.file ? '<div style="margin-top:10px" class="small"><b>' + esc(st.file.fileName) + '</b> · ' + NF.format(st.file.table.length) + ' baris · ganti file</div>' : '') +
       '</label>' +
       '<div class="row" style="margin-top:12px;gap:10px;align-items:center"><span class="muted small">Tanggal penjualan memakai</span>' +
@@ -1711,7 +1756,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     var inp = $('#impFile', box), drop = $('#impDrop', box);
     var take = function (file) {
       if (!file) return;
-      if (!/\.(xlsx|xls|csv)$/i.test(file.name)) { toast('Gunakan file .xlsx atau .csv dari Shopee.', 'err'); return; }
+      if (!/\.(zip|xlsx|xls|csv)$/i.test(file.name)) { toast('Gunakan ZIP, Excel atau CSV ekspor Shopee.', 'err'); return; }
       $('#impPreview', box).innerHTML = skeleton(4);
       loading(true);
       readMarketplaceFile(file).then(function (f) { loading(false); st.file = f; st.statuses = null; st.filter = 'ALL'; importPreview(box, st); },
@@ -1740,6 +1785,8 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
   function renderImportPreview(box, st) {
     var pv = st.pv, out = $('#impPreview', box), sm = pv.summary, isOrders = pv.kind === 'ORDERS';
     var h = '';
+    var profile=pv.settings || {},review=[];
+    if(isOrders){var by={};pv.orders.filter(function (o) {return o.result==='NEW';}).forEach(function (o) {o.lines.forEach(function (l) {var k=l.sku+'|'+l.productId;if(!by[k])by[k]={sku:l.sku,name:l.name,productName:l.productName,qty:0};by[k].qty+=l.qty;});});review=Object.keys(by).map(function (k) {return by[k];});var mp=st.mappingPage || 1;var mpage={page:mp,pages:Math.max(1,Math.ceil(review.length/50)),total:review.length,pageSize:50};h+='<div class="card card-b"><h3>Periksa akun dan pemetaan sebelum impor</h3><p class="hint">Toko '+esc(profile.MARKETPLACE_ACCOUNT || profile.MARKETPLACE_NAME || st.mk)+' · piutang '+esc(profile.RECEIVABLE_ACCOUNT)+' · penjualan '+esc(profile.SALES_ACCOUNT)+' · PPN '+esc(profile.IMPORT_VAT_MODE || 'NONE')+'. Biaya final diambil dari file Penghasilan, terpisah dari file Pesanan.</p><details><summary>'+review.length+' pemetaan SKU pada pesanan baru</summary><div class="table-wrap"><table class="t"><thead><tr><th>SKU Shopee</th><th>Nama di Shopee</th><th>Nama SKU Master / FAS</th><th class="num">Qty</th></tr></thead><tbody>'+review.slice((mp-1)*50,mp*50).map(function (r) {return '<tr><td>'+esc(r.sku)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.productName)+'</td><td class="num">'+r.qty+'</td></tr>';}).join('')+'</tbody></table></div><div id="impMappingPager"></div></details></div>';}
     if (pv.fileSeen) h += '<div class="banner warn" style="margin-bottom:12px">File ini pernah diimport pada ' + fts(pv.fileSeen.at) + ' oleh ' + esc(pv.fileSeen.by) + ' (' + pv.fileSeen.imported + ' order). Order yang sudah tercatat otomatis dilewati.</div>';
     if (pv.missingOptional.length) h += '<div class="banner info small" style="margin-bottom:12px">Kolom tidak ditemukan (opsional): ' + esc(pv.missingOptional.join(', ')) + '.</div>';
     h += '<div class="grid g4">' +
@@ -1768,8 +1815,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       h += '<div class="card" style="margin-top:16px"><div class="card-h"><h3>SKU belum dikenali</h3><span class="muted small">Pilih produk FAS yang sesuai — pemetaan disimpan untuk import berikutnya</span></div>' +
         '<div class="table-wrap"><table class="t"><thead><tr><th>SKU Shopee</th><th>Nama di Shopee</th><th class="num">Order</th><th>Produk FAS</th><th></th></tr></thead><tbody>' +
         pv.unmatched.map(function (u, i) {
-          return '<tr><td class="mono">' + esc(u.sku) + '</td><td>' + esc(u.name) + '</td><td class="num">' + u.orders + '</td><td><select class="input" data-map="' + i + '" style="min-width:220px"><option value="">— Pilih produk —</option>' +
-            prods.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(productChoiceLabel(p)) + '</option>'; }).join('') + '</select></td>' +
+          return '<tr><td class="mono">' + esc(u.blankSku?'SKU kosong · pilih manual per nama/variasi':u.sku) + '</td><td>' + esc(u.name) + '</td><td class="num">' + u.orders + '</td><td><select class="input" data-l="productId" aria-label="Produk untuk SKU '+esc(u.sku)+'" data-map="' + i + '" style="min-width:220px"><option value="">Pilih produk…</option></select></td>' +
             '<td><button class="btn" data-mapsave="' + i + '">Simpan</button></td></tr>';
         }).join('') + '</tbody></table></div><div class="card-b muted small">Produk belum ada? Tambahkan di Master Data → Produk, lalu pilih file lagi.</div></div>';
     }
@@ -1779,10 +1825,12 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       return '<button class="chip' + (st.filter === f[0] ? ' active' : '') + '" data-f="' + f[0] + '">' + f[1] + ' (' + (counts[f[0]] || 0) + ')</button>'; }).join('') + '</div></div>' +
       '<div id="impRows"></div></div>';
     if (canEntry() && sm.NEW) {
+      h+='<label class="row" style="margin-top:16px"><input type="checkbox" id="impReviewed"> Saya telah memeriksa akun, status, tanggal, nominal dan pemetaan SKU pada pratinjau ini.</label>'+(sm.ERROR?'<p class="err-text">Selesaikan '+sm.ERROR+' pesanan bermasalah sebelum memulai posting.</p>':'');
       h += '<div class="row" style="margin-top:16px;justify-content:flex-end;gap:10px"><span class="muted small">' + (isOrders ? 'Penjualan langsung diposting ke ' + esc(accName((find_(S.opts.marketplaces, st.mk) || {}).RECEIVABLE_ACCOUNT)) + '; HPP & stok otomatis.' : 'Pencairan langsung diposting ke ' + esc(accName(st.accountTo)) + '.') + '</span>' +
-        '<button class="btn primary" id="impGo">' + (isOrders ? 'Import ' + sm.NEW + ' order baru · ' + rp(sm.total) : 'Catat pencairan ' + sm.NEW + ' order · ' + rp(sm.total)) + '</button></div>';
+        '<button class="btn primary" id="impGo" disabled>' + (isOrders ? 'Import ' + sm.NEW + ' order baru · ' + rp(sm.total) : 'Catat pencairan ' + sm.NEW + ' order · ' + rp(sm.total)) + '</button></div>';
     }
     out.innerHTML = h;
+    var mappingPager=$('#impMappingPager',out);if(mappingPager)mappingPager.innerHTML=pager(mpage,function (n) {st.mappingPage=n;renderImportPreview(box,st);});
     var drawRows = function () {
       var list = pv.orders.filter(function (o) { return st.filter === 'ALL' || o.result === st.filter; });
       var shown = list.slice(0, 300);
@@ -1810,7 +1858,9 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       call('import.mapSku', { marketplaceId: st.mk, sku: pv.unmatched[i].sku, productId: sel.value }, { write: true })
         .then(function () { toast('SKU ' + pv.unmatched[i].sku + ' dipetakan.'); importPreview(box, st); }).catch(fail);
     }; });
+    bindProductPickers(out,S.opts.products || []);
     var go = $('#impGo', out);
+    var reviewed=$('#impReviewed',out);if(reviewed)reviewed.onchange=function () {go.disabled=!reviewed.checked || sm.ERROR>0;};
     if (go) go.onclick = function () {
       ask({ title: isOrders ? 'Import penjualan' : 'Catat pencairan', confirm: 'Ya, proses',
         message: isOrders ? sm.NEW + ' order akan dicatat sebagai penjualan terposting (total ' + rp(sm.total) + '). Lanjutkan?'
@@ -1822,6 +1872,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
 
   /** Kirim order baru per kelompok; server menormalisasi & memvalidasi ulang setiap kelompok. */
   function runImport(box, st) {
+    var importContext={mk:st.mk,dateBasis:st.dateBasis,accountTo:st.accountTo};
     var pv = st.pv, table = st.file.table, isOrders = pv.kind === 'ORDERS';
     var todo = pv.orders.filter(function (o) { return o.result === 'NEW'; });
     var size = isOrders ? 10 : 150, chunks = [];
@@ -1841,7 +1892,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       var rows = [];
       chunks[k].forEach(function (o) { rows = rows.concat(o.rows); });
       var sub = table.slice(0, pv.headerRow + 1).concat(rows.map(function (r) { return table[r]; }));
-      var payload = { marketplaceId: st.mk, kind: pv.kind, table: sub, batchId: pv.batchId, info: info, last: k === chunks.length - 1, dateBasis: st.dateBasis, accountTo: st.accountTo };
+      var payload = { marketplaceId: importContext.mk,marketplaceVersion:pv.marketplaceVersion, kind: pv.kind, table: sub, batchId: pv.batchId, info: info, last: k === chunks.length - 1, dateBasis: importContext.dateBasis, accountTo: importContext.accountTo };
       if (st.statuses) payload.statuses = st.statuses;
       return call('import.commit', payload, { write: true, silent: true }).then(function (r) {
         results = results.concat(r.results); done += chunks[k].length;
@@ -2276,13 +2327,14 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     var checked = v.vatEnabled === true || (!('vatEnabled' in v) && v.tax > 0);
     var mode = v.vatMode || (v.tax > 0 && !('vatEnabled' in v) ? 'MANUAL' : 'AUTO11');
     return '<label class="field vat-toggle"><span>PPN ' + esc(type) + '</span><span class="row"><input type="checkbox" name="vatEnabled"' + (checked ? ' checked' : '') + '> Kenakan PPN 11%</span></label>' +
-      '<label class="field"><span>Nominal PPN ' + esc(type) + '</span><input class="input money" name="tax" data-vat-mode="' + mode + '" data-was-enabled="' + checked + '" value="' + (v.tax ? NF.format(v.tax) : '') + '"' + (mode === 'MANUAL' ? '' : ' readonly') + '><span class="hint">11% × nilai barang setelah diskon; harga belum termasuk PPN. Ongkir tidak termasuk dasar otomatis.</span></label>';
+      '<label class="field"><span>Nominal PPN ' + esc(type) + '</span><input class="input money" name="tax" data-vat-mode="' + mode + '" data-was-enabled="' + checked + '" value="' + (v.tax ? NF.format(v.tax) : '') + '"' + (mode === 'MANUAL' ? '' : ' readonly') + '><span class="hint">PPN dihitung dari nilai barang setelah diskon. Pada penjualan, ikuti pilihan harga termasuk PPN. Ongkir tidak termasuk dasar otomatis.</span></label>';
   }
   function updateVat(root, values, base) {
     var input = $('[name=tax]', root);
     if (input.dataset.wasEnabled !== String(values.vatEnabled)) { input.dataset.vatMode = 'AUTO11'; input.dataset.wasEnabled = String(values.vatEnabled); }
-    var manual = input.dataset.vatMode === 'MANUAL';
-    var tax = values.vatEnabled ? (manual ? values.tax : Math.floor(base * 11 / 100 + 0.5)) : 0;
+    var manual = input.dataset.vatMode === 'MANUAL' && !values.pricesIncludeVat;
+    if(values.pricesIncludeVat)input.dataset.vatMode='AUTO11';
+    var tax = values.vatEnabled ? (manual ? values.tax : Math.floor(base * 11 / (values.pricesIncludeVat?111:100) + 0.5)) : 0;
     input.readOnly = !manual; input.disabled = !values.vatEnabled; input.value = tax ? NF.format(tax) : '';
     return tax;
   }
@@ -2299,7 +2351,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         '<label class="field" id="sfOrder"><span>No. order marketplace</span><input class="input" name="marketplaceOrderId" value="' + esc(v.marketplaceOrderId) + '"></label>' +
         '<div class="full"><table class="t lines" id="sfLines"><thead><tr><th>Nama produk</th><th class="num" style="width:72px">Qty</th><th style="width:150px">Satuan</th><th class="num" style="width:125px">Harga per qty</th><th class="num" style="width:140px">Diskon</th><th class="num" style="width:120px">Potongan (Rp)</th><th style="width:36px"></th><th class="num" style="width:130px">Subtotal setelah diskon</th></tr></thead><tbody></tbody></table>' +
         '<button class="btn sm" type="button" id="sfAdd" style="margin-top:8px">' + icon('plus') + 'Tambah produk</button></div>' +
-        vatFields(v, 'keluaran') +
+        vatFields(v, 'keluaran') + '<label class="field"><span>Dasar harga jual</span><span class="row"><input type="checkbox" name="pricesIncludeVat"'+(v.pricesIncludeVat?' checked':'')+'> Harga barang termasuk PPN</span></label>' +
         invoiceDiscountField(v) +
         '<label class="field"><span>Ongkir dibayar pembeli</span><input class="input money" name="shippingIncome" value="' + (v.shippingIncome ? NF.format(v.shippingIncome) : '') + '" placeholder="0"></label>' +
         '<label class="field" id="sfFee"><span>Biaya marketplace</span><input class="input money" name="marketplaceFee" value="' + (v.marketplaceFee ? NF.format(v.marketplaceFee) : '') + '" placeholder="0"></label>' +
@@ -2344,7 +2396,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       function collect() {
         readLines();
         return Object.assign(workflowInput(root), { date: val(root, 'date'), customerId: val(root, 'customerId'), marketplaceId: val(root, 'marketplaceId'), marketplaceOrderId: val(root, 'marketplaceOrderId'),
-          vatEnabled: $('[name=vatEnabled]', root).checked, vatMode: $('[name=tax]', root).dataset.vatMode, tax: moneyVal(root, 'tax'),
+          pricesIncludeVat:$('[name=pricesIncludeVat]',root).checked, vatEnabled: $('[name=vatEnabled]', root).checked, vatMode: $('[name=tax]', root).dataset.vatMode, tax: moneyVal(root, 'tax'),
           lines: lines.filter(function (l) { return l.productId || l.qty || l.unitPrice; }).map(function (l) { return Object.assign({}, l, { discountValue: l.discount }); }), discount: discountValue($('[name=discount]', root), val(root, 'discountType')), discountValue: discountValue($('[name=discount]', root), val(root, 'discountType')), discountType: val(root, 'discountType'), shippingIncome: moneyVal(root, 'shippingIncome'),
           marketplaceFee: val(root, 'marketplaceId') ? moneyVal(root, 'marketplaceFee') : 0, otherFee: moneyVal(root, 'otherFee'), paymentAccount: val(root, 'paymentAccount'),
           reference: val(root, 'reference'), notes: val(root, 'notes'), attachmentIds: att.map(function (a) { return a.id; }) });
@@ -2354,22 +2406,23 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         $('#sfOrder', root).classList.toggle('hidden', !x.marketplaceId); $('#sfFee', root).classList.toggle('hidden', !x.marketplaceId);
         var sub = 0, ld = 0, rev = {};
         $$('#sfLines tbody tr', root).forEach(function (tr, i) { var l = lines[i] || {}; var t = lineGross(l.qty, l.unitPrice) - discountAmount(lineGross(l.qty, l.unitPrice || l.unitCost), l.discount, l.discountType); $('[data-tot]', tr).textContent = l.productId ? rp(t) : ''; discountNote(tr, l, lineGross(l.qty, l.unitPrice), lineGross(l.qty, l.unitPrice) - t); });
-        x.lines.forEach(function (l) { sub += lineGross(l.qty, l.unitPrice); ld += discountAmount(lineGross(l.qty, l.unitPrice), l.discount, l.discountType); });
+        var market=(o.marketplaces || []).filter(function (m) {return m.id===x.marketplaceId;})[0];
+        x.lines.forEach(function (l) { var gross=lineGross(l.qty,l.unitPrice),product=(o.products || []).filter(function (p) {return p.id===l.productId;})[0],code=market && market.SALES_ACCOUNT || product && product.SALES_ACCOUNT || S.boot.systemAccounts.ACC_SALES;sub += gross;ld += discountAmount(gross, l.discount, l.discountType);rev[code]=(rev[code] || 0)+gross; });
         x.discount = discountAmount(sub - ld, x.discountValue, x.discountType);
         updateInvoiceDiscount(root, sub - ld, x);
         var taxable = Math.max(0, sub - ld - x.discount), tax = updateVat(root, x, taxable);
-        var total = sub - ld - x.discount + x.shippingIncome + tax, net = total - x.marketplaceFee - x.otherFee;
+        var total = sub - ld - x.discount + x.shippingIncome + (x.pricesIncludeVat?0:tax), net = total - x.marketplaceFee - x.otherFee;
         updateUnitHints(root, lines, o.products);
         $('#sfSum', root).innerHTML = sumRow('Subtotal', sub) + (ld ? sumRow('Diskon baris', -ld) : '') + (x.discount ? sumRow('Diskon faktur', -x.discount) : '') + (x.shippingIncome ? sumRow('Ongkir dari pembeli', x.shippingIncome) : '') +
-          sumRow('Subtotal setelah diskon', sub - ld - x.discount) + (tax ? sumRow('PPN Keluaran (11%)', tax) : '') + sumRow('Total penjualan', total, true) + (x.marketplaceFee + x.otherFee ? sumRow('Biaya marketplace & lain', -(x.marketplaceFee + x.otherFee)) + sumRow('Dana diterima bersih', net, true) : '') + sumRow('Sisa tagihan setelah posting', (acc(x.paymentAccount) || {}).isCash ? 0 : net);
+          sumRow('Subtotal setelah diskon', sub - ld - x.discount) + (tax ? sumRow(x.pricesIncludeVat?'PPN Keluaran (sudah termasuk)':'PPN Keluaran (11%)', tax) : '') + sumRow('Total penjualan', total, true) + (x.marketplaceFee + x.otherFee ? sumRow('Biaya marketplace & lain', -(x.marketplaceFee + x.otherFee)) + sumRow('Dana diterima bersih', net, true) : '') + sumRow('Sisa tagihan setelah posting', (acc(x.paymentAccount) || {}).isCash ? 0 : net);
         var A = S.boot.systemAccounts, L = [];
         if (net > 0) L.push([x.paymentAccount, net, 0]);
         if (ld + x.discount) L.push([A.ACC_SALES_DISCOUNT, ld + x.discount, 0]);
-        if (x.marketplaceFee) L.push([A.ACC_MARKETPLACE_FEE, x.marketplaceFee, 0]);
-        if (x.otherFee) L.push([A.ACC_OTHER_SALES_FEE, x.otherFee, 0]);
-        if (sub) L.push([A.ACC_SALES, 0, sub]);
+        if (x.marketplaceFee) L.push([market && market.FEE_ACCOUNT || A.ACC_MARKETPLACE_FEE, x.marketplaceFee, 0]);
+        if (x.otherFee) L.push([market && market.OTHER_FEE_ACCOUNT || A.ACC_OTHER_SALES_FEE, x.otherFee, 0]);
+        var cumulative=0,usedTax=0;Object.keys(rev).forEach(function (a) {cumulative+=rev[a];var part=x.pricesIncludeVat && tax?Math.floor(tax*cumulative/sub+0.5)-usedTax:0;usedTax+=part;if(rev[a]-part)L.push([a,0,rev[a]-part]);});
         if (tax) L.push([A.ACC_VAT_OUT, 0, tax]);
-        if (x.shippingIncome) L.push([A.ACC_SHIPPING_INCOME, 0, x.shippingIncome]);
+        if (x.shippingIncome) L.push([market && market.SHIPPING_INCOME_ACCOUNT || A.ACC_SHIPPING_INCOME, 0, x.shippingIncome]);
         $('#sfPrev', root).innerHTML = previewHtml(L);
       }
       $('[name=marketplaceId]', root).onchange = function () {
@@ -2803,23 +2856,26 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       if (type === 'PAYMENT' && (h.APPLIED_DOCS || []).length) lines = '<div class="muted small" style="margin-top:12px;font-weight:700">Faktur yang dilunasi</div><table class="t"><tbody>' + h.APPLIED_DOCS.map(function (a) {
         return '<tr class="click" data-open="' + esc(a.type + '|' + a.id) + '"><td>' + esc(DOC_UI[a.type].title) + '</td><td class="num">' + rp(a.amount) + '</td></tr>'; }).join('') + '</tbody></table>';
       var payBox = '';
-      if (t.payment && t.payment.due) payBox = '<div class="banner ' + (t.payment.status === 'PAID' ? 'ok' : 'warn') + '" style="margin-top:12px">' + PAY_LABEL[t.payment.status] + (t.payment.overdue ? ' · lewat jatuh tempo ' + t.payment.overdueDays + ' hari' : '') + ' · tagihan ' + rp(t.payment.due) + ' · dibayar ' + rp(t.payment.paid) + (t.payment.outstanding ? ' · <b>sisa ' + rp(t.payment.outstanding) + '</b>' : '') + '</div>' +
+      if (t.payment && t.payment.due) payBox = '<div class="banner ' + (t.payment.status === 'PAID' ? 'ok' : 'warn') + '" style="margin-top:12px">' + PAY_LABEL[t.payment.status] + (t.payment.overdue ? ' · lewat jatuh tempo ' + t.payment.overdueDays + ' hari' : '') + ' · tagihan ' + rp(t.payment.due) + ' · pelunasan / kredit ' + rp(t.payment.paid) + (t.payment.outstanding ? ' · <b>sisa ' + rp(t.payment.outstanding) + '</b>' : '') + '</div>' +
         (t.payments.length ? '<table class="t">' + t.payments.map(function (p) { return '<tr class="click" data-open="PAYMENT|' + esc(p.id) + '"><td>' + esc(p.no) + '</td><td>' + fdate(p.date) + '</td><td class="num">' + rp(p.amount) + '</td></tr>'; }).join('') + '</table>' : '');
       var body = '<div class="row" style="margin-bottom:12px">' + badge(t.status) + ' ' + (t.payment && t.payment.due ? payBadge(t.payment.status) : '') + '</div><table class="t">' +
         info.map(function (r) { return '<tr><td class="muted" style="width:150px">' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>' +
         lines + '<div class="card-b" style="background:#fcfbf8;border-radius:12px;margin-top:12px">' + amountRows + '</div>' + payBox +
         (t.attachments.length ? '<div style="margin-top:12px"><b class="small">Lampiran</b>' + t.attachments.map(function (a) { return '<div>📎 ' + (a.url ? '<a target="_blank" href="' + esc(a.url) + '">' + esc(a.name) + '</a>' : esc(a.name)) + '</div>'; }).join('') + '</div>' : '') +
-        journalTable(t.journal) + (t.cancelJournal ? journalTable(t.cancelJournal, 'Jurnal pembatalan') : '');
+        ((t.operations || []).length?'<h3>Retur / alokasi uang muka terkait</h3><table class="t"><tbody>'+t.operations.map(function (x) {return '<tr><td><button class="btn sm" data-related-op="'+esc(x.id)+'">'+esc(x.no)+'</button></td><td>'+esc(OP_LABELS[x.kind] || x.kind)+' · '+badge(x.status)+'</td><td class="num">'+rp(x.amount)+'</td></tr>';}).join('')+'</tbody></table>':'')+journalTable(t.journal) + (t.cancelJournal ? journalTable(t.cancelJournal, 'Jurnal pembatalan') : '');
       var foot = '';
       if (t.status === 'DRAFT') foot = (canInput() ? '<button class="btn danger" data-a="del">Hapus Draft</button><button class="btn" data-a="edit">Ubah</button>' : '') + (canPost(type) ? '<button class="btn primary" data-a="post">Posting</button>' : '');
       if (t.status === 'POSTED') {
+        if (canInput() && ['SALES','PURCHASE'].indexOf(type)>=0) foot += '<button class="btn" data-a="return">Retur barang</button>';
         if (t.payment && t.payment.outstanding && canInput()) foot += '<button class="btn" data-a="pay">' + (type === 'SALES' ? 'Catat penerimaan' : 'Bayar') + '</button>';
         if (isAdmin()) foot += '<button class="btn danger" data-a="cancel">Batalkan</button><button class="btn" data-a="fix">Batalkan &amp; Koreksi</button>';
       }
       d = openDrawer(DOC_UI[type].title + ' ' + t.no, body, foot);
       var f = d.parentNode;
+      $$('[data-related-op]',d).forEach(function (b) {b.onclick=function () {closeDrawer();S.state.operationPreset={operationId:b.dataset.relatedOp};go('operations');};});
       $$('[data-open]', d).forEach(function (r) { r.onclick = function () { var p = r.dataset.open.split('|'); openDocDetail(p[0], p[1]); }; });
       var on = function (a, fn) { var b = $('[data-a=' + a + ']', f); if (b) b.onclick = fn; };
+      on('return',function () {closeDrawer();S.state.operationPreset={kind:type==='SALES'?'SALES_RETURN':'PURCHASE_RETURN',originalId:t.id,partyId:h.CUSTOMER_ID || h.SUPPLIER_ID};go('operations');});
       on('edit', function () { DOC_FORMS[type]({ id: t.id, no: t.no, rowVersion: t.rowVersion, input: t.input, attachments: t.attachments }); });
       on('post', function () {
         var b = $('[data-a=post]', f); b.disabled = true;
@@ -3013,6 +3069,117 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
     var first = $('[data-q]', m); if (first) first.focus();
   }
 
+  var OP_LABELS = {SALES_RETURN:'Retur penjualan',PURCHASE_RETURN:'Retur pembelian',RECEIVE_ADVANCE:'Terima uang muka pelanggan',PAY_ADVANCE:'Bayar uang muka pemasok',APPLY_ADVANCE:'Alokasikan uang muka',REFUND_ADVANCE:'Pengembalian saldo pihak'};
+  function opField(label,name,content) { return '<label class="field"><span>'+esc(label)+'</span>'+content+'</label>'; }
+  VIEWS.operations = function (el) {
+    var requestedId=S.state.operationPreset && S.state.operationPreset.operationId;
+    var v=Object.assign({date:today(),kind:'SALES_RETURN',partyType:'CUSTOMER',description:'',lines:[],appliedDocs:[]},S.state.operationPreset || {}), existing=null, source=null, generation=0, frozen=false;
+    delete S.state.operationPreset;
+    function message(e) { $('#opsError',el).textContent=e.message; }
+    function read() {
+      ['kind','date','partyType','partyId','cashAccount','description','reference'].forEach(function (n) {var i=$('[name='+n+']',el);if(i)v[n]=i.value;});
+      var kind=v.kind;v.partyType=kind==='SALES_RETURN'||kind==='RECEIVE_ADVANCE'?'CUSTOMER':kind==='PURCHASE_RETURN'||kind==='PAY_ADVANCE'?'SUPPLIER':v.partyType;
+      var amount=$('[name=amount]',el);if(amount)v.amount=parseMoney(amount.value);
+      if(source)v.lines=$$('[data-return-line]',el).map(function (i) {return {lineNo:Number(i.dataset.returnLine),baseQty:Number(i.value)};}).filter(function (l) {return l.baseQty>0;});
+      v.appliedDocs=$$('[data-advance-doc]',el).map(function (i) {var k=i.dataset.advanceDoc.split('|');return {type:k[0],id:k[1],amount:parseMoney(i.value)};}).filter(function (a) {return a.amount>0;});
+      return v;
+    }
+    function history() {
+      Promise.all([call('doc.list',{type:'OPERATION',page:1,pageSize:50}),call('operation.balances',{})]).then(function (ds) {
+        if(!el.isConnected)return;
+        $('#opsHistory',el).innerHTML='<h3>Saldo uang muka / kredit</h3><div class="table-wrap"><table class="t"><thead><tr><th>Pihak</th><th>Jenis</th><th class="num">Saldo tersedia</th></tr></thead><tbody>'+ds[1].filter(function (r) {return r.balance;}).map(function (r) {return '<tr><td>'+esc(r.party)+'</td><td>'+esc(r.partyType==='CUSTOMER'?'Pelanggan':'Pemasok')+'</td><td class="num">'+rp(r.balance)+'</td></tr>';}).join('')+'</tbody></table></div><h3>50 transaksi terakhir</h3><div class="table-wrap"><table class="t"><thead><tr><th>Nomor / tanggal</th><th>Keterangan</th><th>Status</th><th class="num">Jumlah</th><th>Aksi</th></tr></thead><tbody>'+ds[0].rows.map(function (r) {return '<tr><td>'+esc(r.no)+'<div class="hint">'+fdate(r.date)+'</div></td><td>'+esc(r.description)+'</td><td>'+badge(r.status)+'</td><td class="num">'+rp(r.amount)+'</td><td><button class="btn sm" data-op-open="'+esc(r.id)+'">Buka</button></td></tr>';}).join('')+'</tbody></table></div>';
+        $$('[data-op-open]',el).forEach(function (b) {b.onclick=function () {call('doc.get',{type:'OPERATION',id:b.dataset.opOpen}).then(function (d) {existing=d;v=Object.assign({},d.input);source=null;render();}).catch(fail);};});
+      }).catch(fail);
+    }
+    function render() {
+      var current=++generation,isReturn=/RETURN$/.test(v.kind),isApply=v.kind==='APPLY_ADVANCE',readonly=existing && existing.status!=='DRAFT';
+      loadOpts().then(function (o) {
+        if(current!==generation || !el.isConnected)return;
+        var pt=v.kind==='SALES_RETURN'||v.kind==='RECEIVE_ADVANCE'?'CUSTOMER':v.kind==='PURCHASE_RETURN'||v.kind==='PAY_ADVANCE'?'SUPPLIER':v.partyType;
+        v.partyType=pt;
+        el.innerHTML='<div class="stack"><div class="card card-b"><h3>'+(existing?esc(existing.no)+' · '+badge(existing.status):'Transaksi baru')+'</h3><p class="hint">Retur memakai qty satuan dasar dan nilai setelah diskon faktur sumber. Ongkir dan biaya marketplace tidak otomatis dikembalikan. Kelebihan retur dapat disimpan sebagai saldo pihak atau dikembalikan lewat kas/bank. Uang muka dicatat terpisah dari pendapatan/beban; PPN uang muka belum dihitung otomatis.</p><fieldset id="opFields" class="form-grid" '+(readonly?'disabled':'')+'>'+opField('Jenis transaksi *','kind','<select class="input" name="kind">'+Object.keys(OP_LABELS).map(function (k) {return '<option value="'+k+'"'+(k===v.kind?' selected':'')+'>'+OP_LABELS[k]+'</option>';}).join('')+'</select>')+
+          opField('Tanggal *','date','<input class="input" type="date" name="date" max="'+today()+'" value="'+esc(v.date)+'">')+
+          (!isReturn && !/^(RECEIVE|PAY)_ADVANCE$/.test(v.kind)?opField('Jenis pihak','partyType','<select class="input" name="partyType"><option value="CUSTOMER"'+(pt==='CUSTOMER'?' selected':'')+'>Pelanggan</option><option value="SUPPLIER"'+(pt==='SUPPLIER'?' selected':'')+'>Pemasok</option></select>'):'')+
+          (!isReturn?opField((pt==='CUSTOMER'?'Pelanggan':'Pemasok')+' *','partyId','<select class="input" name="partyId">'+optList(pt==='CUSTOMER'?o.customers:o.suppliers,v.partyId,'Pilih pihak')+'</select>'):'<div class="field"><span>Faktur sumber *</span><div class="row"><input class="input" id="opsSearch" aria-label="Cari faktur sumber" placeholder="Cari nomor faktur"><button class="btn" type="button" id="opsFind">Cari</button></div><select class="input" id="opsSource" aria-label="Faktur sumber"><option value="">Pilih faktur terposting</option></select></div>')+
+          (!isApply?opField(isReturn?'Kas/bank pengembalian kelebihan (opsional)':'Kas/bank *','cashAccount','<select class="input" name="cashAccount">'+options(cashAccounts(),v.cashAccount,isReturn?'Simpan sebagai saldo pihak':'Pilih kas/bank')+'</select>'):'')+
+          (!isReturn && !isApply?opField('Jumlah *','amount','<input class="input money" name="amount" value="'+esc(v.amount?NF.format(v.amount):'')+'">'):'')+
+          opField('Referensi','reference','<input class="input" name="reference" value="'+esc(v.reference || '')+'">')+opField('Alasan / keterangan *','description','<textarea class="input" name="description">'+esc(v.description || '')+'</textarea>')+
+          '<div class="full" id="opsLines"></div></fieldset><div id="opsPreview"></div><div class="err-text" id="opsError" role="alert"></div><div class="row" style="margin-top:12px">'+(!readonly&&canInput()?'<button class="btn" id="opsPreviewBtn">Hitung & lihat jurnal</button><button class="btn" id="opsSave">Simpan draft</button>'+(canEntry()?'<button class="btn primary" id="opsPost">Simpan & posting</button>':''):'')+(readonly&&existing.status==='POSTED'&&isAdmin()?'<button class="btn danger" id="opsCancel">Batalkan dengan jurnal pembalik</button>':'')+'<button class="btn" id="opsNew">Transaksi baru</button></div></div><div class="card card-b" id="opsHistory">'+skeleton(3)+'</div></div>';
+        bindMoney(el);$('#opFields',el).addEventListener('input',function () {S.inlineDirty=true;});$('#opsNew',el).onclick=function () {existing=null;source=null;v={date:today(),kind:'SALES_RETURN',partyType:'CUSTOMER',lines:[],appliedDocs:[]};render();};
+        if(!readonly) {
+          $('[name=kind]',el).onchange=function () {read();v.lines=[];v.appliedDocs=[];v.originalId='';existing=null;source=null;render();};
+          var ptInput=$('[name=partyType]',el);if(ptInput)ptInput.onchange=function () {read();v.partyId='';render();};
+          var party=$('[name=partyId]',el);if(party)party.onchange=function () {read();v.appliedDocs=[];render();};
+          $('#opsPreviewBtn',el).onclick=function () {call('operation.preview',read()).then(showPreview).catch(message);};
+          $('#opsSave',el).onclick=function () {save(false);};var post=$('#opsPost',el);if(post)post.onclick=function () {save(true);};
+        }
+        if(isReturn) {
+          function find() {call('doc.list',{type:v.kind==='SALES_RETURN'?'SALES':'PURCHASE',status:'POSTED',search:$('#opsSearch',el).value,page:1,pageSize:50}).then(function (d) {if(current!==generation)return;$('#opsSource',el).innerHTML='<option value="">Pilih faktur</option>'+d.rows.map(function (r) {return '<option value="'+esc(r.id)+'"'+(r.id===v.originalId?' selected':'')+'>'+esc(r.no+' · '+(r.party || '')+' · '+rp(r.amount))+'</option>';}).join('');}).catch(message);}
+          $('#opsFind',el).onclick=find;$('#opsSearch',el).onkeydown=function (e) {if(e.key==='Enter'){e.preventDefault();find();}};
+          $('#opsSource',el).onchange=function (e) {read();v.originalId=e.target.value;v.lines=[];loadSource();};find();if(v.originalId)loadSource();
+        } else if(isApply && v.partyId) {
+          call('doc.outstanding',{type:pt==='CUSTOMER'?'SALES':'PURCHASE',partyId:v.partyId}).then(function (rows) {if(current!==generation)return;$('#opsLines',el).innerHTML='<p class="hint">Alokasi mengurangi saldo uang muka dan sisa faktur tanpa pergerakan kas baru.</p><div class="table-wrap"><table class="t"><thead><tr><th>Faktur</th><th class="num">Sisa</th><th>Alokasi (Rp)</th></tr></thead><tbody>'+rows.map(function (r) {var a=(v.appliedDocs || []).filter(function (a) {return a.id===r.id;})[0];return '<tr><td>'+esc(r.no)+'</td><td class="num">'+rp(r.outstanding)+'</td><td><input class="input money" aria-label="Alokasi '+esc(r.no)+'" data-advance-doc="'+esc(r.type+'|'+r.id)+'" value="'+(a?NF.format(a.amount):'')+'"></td></tr>';}).join('')+'</tbody></table></div>';bindMoney(el);}).catch(message);
+        }
+        if(readonly)$('#opsPreview',el).innerHTML=journalTable(existing.journal)+(existing.cancelJournal?journalTable(existing.cancelJournal,'Jurnal pembatalan'):'');
+        var cancel=$('#opsCancel',el);if(cancel)cancel.onclick=function () {ask({title:'Batalkan transaksi',message:'Jurnal pembalik dibuat; transaksi terkait sesudahnya harus dibatalkan lebih dahulu.',reason:'Alasan',reasonRequired:true,confirm:'Batalkan transaksi',danger:true}).then(function (a) {if(a)call('doc.cancel',{type:'OPERATION',id:existing.id,reason:a.reason,idemKey:uuid(),date:today()},{write:true}).then(function () {existing=null;render();}).catch(message);});};
+        history();
+      }).catch(fail);
+      function loadSource() {if(!v.originalId)return;call('operation.source',{type:v.kind==='SALES_RETURN'?'SALES':'PURCHASE',id:v.originalId}).then(function (d) {
+        if(current!==generation)return;source=d;v.partyId=d.partyId;
+        $('#opsLines',el).innerHTML='<p><b>'+esc(d.party)+'</b></p><p class="hint">Tanggal minimum '+fdate(d.minimumDate)+'. Qty di bawah memakai satuan dasar (PCS), bukan jumlah dus. Nilai diskon dan pajak dihitung dari faktur asal.</p><div class="table-wrap"><table class="t"><thead><tr><th>Produk / akun</th><th class="num">Qty asal</th><th class="num">Sudah retur</th><th>Qty retur satuan dasar</th></tr></thead><tbody>'+d.lines.map(function (l) {var old=(v.lines || []).filter(function (x) {return x.lineNo===l.lineNo;})[0];return '<tr><td>'+esc(l.name)+'</td><td class="num">'+l.qty+'</td><td class="num">'+l.returned+'</td><td><input class="input" type="number" min="0" max="'+(l.qty-l.returned)+'" step="1" aria-label="Qty retur '+esc(l.name)+'" data-return-line="'+l.lineNo+'" value="'+(old?old.baseQty:'')+'"></td></tr>';}).join('')+'</tbody></table></div>';
+      }).catch(message);}
+    }
+    function showPreview(d) {$('#opsError',el).textContent='';$('#opsPreview',el).innerHTML=sumRow('Nilai transaksi',d.amount,true)+sumRow('PPN dikoreksi',d.tax)+sumRow('Perubahan saldo pihak',d.advanceDelta)+'<div class="table-wrap"><table class="t"><thead><tr><th>Akun</th><th class="num">Debit</th><th class="num">Kredit</th></tr></thead><tbody>'+d.lines.map(function (l) {return '<tr><td>'+esc(accName(l.account))+'</td><td class="num">'+rp(l.debit || 0)+'</td><td class="num">'+rp(l.credit || 0)+'</td></tr>';}).join('')+'</tbody></table></div>';}
+    function save(posting) {
+      if(frozen)return;frozen=true;var data=read();$$('#opsSave,#opsPost',el).forEach(function (b) {b.disabled=true;});
+      call('doc.save',{type:'OPERATION',id:existing&&existing.id,rowVersion:existing&&existing.rowVersion,data:data},{write:true}).then(function (d) {
+        S.inlineDirty=false;existing={id:d.id,no:d.no,status:'DRAFT',rowVersion:d.rowVersion};
+        return posting?call('doc.post',{type:'OPERATION',id:d.id,rowVersion:d.rowVersion,idemKey:uuid()},{write:true}):d;
+      }).then(function () {toast(posting?'Transaksi berhasil diposting.':'Draft tersimpan.','ok');return call('doc.get',{type:'OPERATION',id:existing.id});}).then(function (d) {existing=d;v=d.input;source=null;render();}).catch(message).finally(function () {frozen=false;$$('#opsSave,#opsPost',el).forEach(function (b) {b.disabled=false;});});
+    }
+    if(requestedId)call('doc.get',{type:'OPERATION',id:requestedId}).then(function (d) {existing=d;v=d.input;render();}).catch(fail);else render();
+  };
+
+  VIEWS.bankrecon = function (el) {
+    var current=null, busy=false, reconPage=0, selectedBank={}, selectedBook={};
+    function error(e) {var box=$('#brError',el);if(box)box.textContent=e.message;else fail(e);}
+    function act(action,p) {if(busy)return;busy=true;return call(action,p,{write:true}).then(function (d) {current=d;selectedBank={};selectedBook={};detail();}).catch(error).finally(function () {busy=false;});}
+    function list() {
+      current=null;
+      el.innerHTML='<div class="card card-b"><div class="row"><h3>Rekonsiliasi rekening koran</h3>'+(canEntry()?'<button class="btn primary" id="brNew">Impor rekening koran</button>':'')+'</div><p class="hint">Cocokkan satu atau beberapa mutasi dengan transaksi buku yang sudah diposting. Pencocokan tidak membuat jurnal baru. Biaya bank/bunga yang belum dicatat harus dibukukan terlebih dahulu melalui Biaya atau Kas & Bank.</p><div id="brList">'+skeleton(4)+'</div></div>';
+      if($('#brNew',el))$('#brNew',el).onclick=form;
+      call('bank.list',{}).then(function (rows) {if(!el.isConnected)return;$('#brList',el).innerHTML='<div class="table-wrap"><table class="t"><thead><tr><th>Rekening</th><th>Periode</th><th>Status</th><th class="num">Saldo rekening koran</th><th></th></tr></thead><tbody>'+rows.map(function (r) {return '<tr><td>'+esc(accName(r.account))+'</td><td>'+fdate(r.from)+' – '+fdate(r.to)+'</td><td>'+esc(r.status==='CLOSED'?'Ditutup':'Draft')+'</td><td class="num">'+rp(r.closing)+'</td><td><button class="btn sm" data-br="'+esc(r.id)+'">Buka</button></td></tr>';}).join('')+'</tbody></table></div>';$$('[data-br]',el).forEach(function (b) {b.onclick=function () {call('bank.get',{id:b.dataset.br}).then(function (d) {current=d;detail();}).catch(error);};});}).catch(fail);
+    }
+    function form() {
+      el.innerHTML='<div class="card card-b"><h3>Impor rekening koran</h3><p class="hint">Gunakan CSV UTF-8 dengan kolom persis: date,reference,description,amount. Tanggal YYYY-MM-DD; nominal Rupiah bulat tanpa pemisah ribuan, positif untuk uang masuk dan negatif untuk uang keluar. Pada rekonsiliasi pertama, saldo awal harus sesuai saldo buku sebelum periode. Transaksi sebelum periode awal dianggap sudah selesai; mulai dari periode lebih awal bila perlu mencocokkannya. Maksimal 5.000 baris. Simpan draft untuk memeriksa mutasi sebelum mencocokkan.</p><div class="form-grid">'+opField('Rekening *','account','<select class="input" name="account">'+options(cashAccounts(),'','Pilih rekening')+'</select>')+opField('Dari tanggal *','from','<input class="input" name="from" type="date" value="'+today().slice(0,8)+'01">')+opField('Sampai tanggal *','to','<input class="input" name="to" type="date" value="'+today()+'" max="'+today()+'">')+opField('Saldo awal rekening koran *','opening','<input class="input" name="opening" inputmode="numeric" value="0">')+opField('Saldo akhir rekening koran *','closing','<input class="input" name="closing" inputmode="numeric" value="0">')+opField('File CSV','file','<input class="input" id="brFile" type="file" accept=".csv,text/csv">')+'<label class="field full"><span>Isi CSV (dapat ditempel dan diperiksa) *</span><textarea class="input" id="brCsv" rows="8" placeholder="date,reference,description,amount"></textarea></label></div><div class="err-text" id="brError" role="alert"></div><div class="row"><button class="btn" id="brBack">Kembali</button><button class="btn primary" id="brSave">Simpan draft rekening koran</button></div></div>';
+      $$('input,textarea,select',el).forEach(function (i) {i.addEventListener('input',function () {S.inlineDirty=true;});});$('#brBack',el).onclick=function () {if(S.inlineDirty)ask({title:'Perubahan belum disimpan',message:'Tinggalkan rekening koran yang belum disimpan?',confirm:'Tinggalkan perubahan'}).then(function (ok) {if(ok){S.inlineDirty=false;list();}});else list();};$('#brFile',el).onchange=function (e) {var file=e.target.files[0];if(!file)return;if(file.size>2*1024*1024){error({message:'File maksimal 2 MB.'});return;}file.text().then(function (text) {$('#brCsv',el).value=text;}).catch(error);};
+      $('#brSave',el).onclick=function () {
+        try {
+          var text=$('#brCsv',el).value.replace(/^\uFEFF/,''), rows=[],row=[],cell='',quoted=false;
+          for(var i=0;i<=text.length;i++){var c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(!quoted&&(c===','||c==='\n'||c===undefined)){row.push(cell.replace(/\r$/,''));cell='';if(c!==','){if(row.some(function (v) {return v.trim();}))rows.push(row);row=[];}}else if(c!==undefined)cell+=c;}
+          if(quoted)throw new Error('Tanda kutip CSV belum ditutup.');
+          if(!rows.length||rows.shift().join(',').trim()!=='date,reference,description,amount')throw new Error('Header CSV harus date,reference,description,amount.');
+          var data={account:val(el,'account'),from:val(el,'from'),to:val(el,'to'),opening:val(el,'opening'),closing:val(el,'closing'),rows:rows.map(function (r) {if(r.length!==4||!/^[-]?\d+$/.test(r[3].trim()))throw new Error('Setiap baris harus empat kolom dan nominal bulat tanpa pemisah.');return {date:r[0].trim(),reference:r[1],description:r[2],amount:Number(r[3])};})};
+          if(busy)return;busy=true;$('#brSave',el).disabled=true;
+          call('bank.save',data,{write:true}).then(function (r) {S.inlineDirty=false;return call('bank.get',{id:r.id});}).then(function (d) {current=d;detail();}).catch(error).finally(function () {busy=false;var b=$('#brSave',el);if(b)b.disabled=false;});
+        } catch(e) {error(e);}
+      };
+    }
+    function detail() {
+      var d=current,r=d.header,closed=r.STATUS==='CLOSED',usedRows={},usedLines={};
+      (r.MATCHES_JSON || []).forEach(function (m) {m.rowIds.forEach(function (id) {usedRows[id]=true;});m.lineIds.forEach(function (id) {usedLines[id]=true;});});
+      el.innerHTML='<div class="stack"><div class="card card-b"><div class="row"><button class="btn" id="brBack">Kembali</button><h3>'+esc(accName(r.ACCOUNT_CODE))+' · '+fdate(r.DATE_FROM)+' – '+fdate(r.DATE_TO)+'</h3><b>'+esc(closed?'Ditutup':'Draft')+'</b></div>'+sumRow('Saldo rekening koran',r.CLOSING)+sumRow('Transaksi buku belum muncul di rekening koran',d.transit)+sumRow('Saldo buku besar',d.bookClosing)+sumRow('Selisih rekonsiliasi',d.difference,true)+'<p class="hint">'+d.unmatchedRows+' mutasi bank belum dicocokkan. Transaksi buku yang belum masuk rekening koran tetap menjadi transaksi dalam perjalanan. Selisih harus nol sebelum penutupan.</p><div class="err-text" id="brError" role="alert"></div><div class="row">'+(!closed&&canEntry()?'<button class="btn primary" id="brMatch">Cocokkan pilihan</button><button class="btn" id="brClose">Tutup rekonsiliasi</button>':'')+(closed&&isAdmin()?'<button class="btn" id="brReopen">Buka kembali</button>':'')+'</div><p class="hint" id="brSelection">Pilih mutasi dan transaksi dengan jumlah serta arah yang sama.</p><div class="row"><button class="btn sm" id="brPrev">Sebelumnya</button><span>Halaman '+(reconPage+1)+' / '+Math.max(1,Math.ceil(Math.max(r.ROWS_JSON.length,d.lines.length)/50))+' · 50 baris per sisi</span><button class="btn sm" id="brNext">Berikutnya</button></div></div><div class="recon-grid"><div class="card card-b"><h3>Mutasi rekening koran</h3><div class="table-wrap"><table class="t"><thead><tr><th>Pilih</th><th>Tanggal / keterangan</th><th class="num">Mutasi</th></tr></thead><tbody>'+r.ROWS_JSON.slice(reconPage*50,(reconPage+1)*50).map(function (x) {return '<tr><td>'+(usedRows[x.id]?'Cocok':closed?'—':'<input type="checkbox" aria-label="Mutasi '+esc(x.reference || x.description)+'" data-bank-row="'+esc(x.id)+'" data-amount="'+x.amount+'">')+'</td><td>'+fdate(x.date)+'<div>'+esc(x.reference)+' · '+esc(x.description)+'</div></td><td class="num">'+rp(x.amount)+'</td></tr>';}).join('')+'</tbody></table></div></div><div class="card card-b"><h3>Transaksi buku</h3><div class="table-wrap"><table class="t"><thead><tr><th>Pilih</th><th>Tanggal / jurnal</th><th class="num">Mutasi</th></tr></thead><tbody>'+d.lines.slice(reconPage*50,(reconPage+1)*50).map(function (x) {return '<tr><td>'+(usedLines[x.id]?'Cocok':closed?'Dalam perjalanan':'<input type="checkbox" aria-label="Transaksi '+esc(x.no)+'" data-book-line="'+esc(x.id)+'" data-amount="'+x.amount+'">')+'</td><td>'+fdate(x.date)+'<div>'+esc(x.no)+' · '+esc(x.description)+'</div></td><td class="num">'+rp(x.amount)+'</td></tr>';}).join('')+'</tbody></table></div></div></div><div class="card card-b"><h3>Pencocokan tersimpan</h3>'+(r.MATCHES_JSON || []).map(function (m) {return '<div class="row" style="margin-bottom:10px"><span>'+m.rowIds.length+' mutasi ↔ '+m.lineIds.length+' transaksi · '+rp(m.amount)+'</span>'+(!closed&&canEntry()?'<button class="btn sm" data-unmatch="'+esc(m.id)+'">Lepas pencocokan</button>':'')+'</div>';}).join('')+'</div></div>';
+      $('#brBack',el).onclick=list;
+      function selection() {var sum=function (rows,selected) {return rows.filter(function (x) {return selected[x.id];}).reduce(function (s,x) {return s+x.amount;},0);};$('#brSelection',el).textContent='Terpilih di semua halaman: bank '+rp(sum(r.ROWS_JSON,selectedBank))+' · buku '+rp(sum(d.lines,selectedBook));}
+      $$('[data-bank-row]',el).forEach(function (i) {i.checked=!!selectedBank[i.dataset.bankRow];i.onchange=function () {if(i.checked)selectedBank[i.dataset.bankRow]=true;else delete selectedBank[i.dataset.bankRow];selection();};});$$('[data-book-line]',el).forEach(function (i) {i.checked=!!selectedBook[i.dataset.bookLine];i.onchange=function () {if(i.checked)selectedBook[i.dataset.bookLine]=true;else delete selectedBook[i.dataset.bookLine];selection();};});$('#brPrev',el).disabled=reconPage===0;$('#brNext',el).disabled=(reconPage+1)*50>=Math.max(r.ROWS_JSON.length,d.lines.length);$('#brPrev',el).onclick=function () {reconPage--;detail();};$('#brNext',el).onclick=function () {reconPage++;detail();};selection();
+      var match=$('#brMatch',el);if(match)match.onclick=function () {act('bank.match',{id:r.RECON_ID,rowVersion:r.ROW_VERSION,rowIds:Object.keys(selectedBank),lineIds:Object.keys(selectedBook)});};
+      var close=$('#brClose',el);if(close)close.onclick=function () {ask({title:'Tutup rekonsiliasi',message:'Setelah ditutup, posting ke rekening ini sampai tanggal '+fdate(r.DATE_TO)+' akan dikunci. Transaksi dalam perjalanan tetap tercatat.',confirm:'Tutup rekonsiliasi'}).then(function (a) {if(a)act('bank.close',{id:r.RECON_ID,rowVersion:r.ROW_VERSION});});};
+      var reopen=$('#brReopen',el);if(reopen)reopen.onclick=function () {ask({title:'Buka rekonsiliasi',reason:'Alasan',reasonRequired:true,confirm:'Buka kembali'}).then(function (a) {if(a)act('bank.reopen',{id:r.RECON_ID,rowVersion:r.ROW_VERSION,reason:a.reason});});};
+      $$('[data-unmatch]',el).forEach(function (b) {b.onclick=function () {ask({title:'Lepas pencocokan',reason:'Alasan',reasonRequired:true,confirm:'Lepas pencocokan'}).then(function (a) {if(a)act('bank.unmatch',{id:r.RECON_ID,rowVersion:r.ROW_VERSION,matchId:b.dataset.unmatch,reason:a.reason});});};});
+    }
+    list();
+  };
+
   VIEWS.aging = function (el) {
     var type = S.state.agingType || 'SALES', asOf = S.state.agingAsOf || today(), request = 0, pageNumber = 1;
     function render() {
@@ -3026,7 +3193,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
         $('#ageBody', el).innerHTML = '<p class="hint">Posisi tagihan per ' + fdate(d.asOf) + '. Umur dihitung dari jatuh tempo; pembayaran dan pembatalan mengikuti tanggal jurnalnya. Dokumen tanpa TOP ditampilkan terpisah.</p><div class="aging-buckets">' + d.labels.map(function (name, i) { return '<div><span>' + esc(name) + '</span><strong>' + rp(d.buckets[i]) + '</strong></div>'; }).join('') + '</div>' + (!d.reconciliation.ok ? '<div class="banner err">Sisa dokumen belum sesuai buku besar: ' + esc(d.reconciliation.detail) + '. Tinjau pencatatan langsung ke akun pengendali.</div>' : '<p class="hint">Sisa dokumen sesuai akun pengendali di buku besar.</p>') + sumRow('Total sisa tagihan', d.total, true) +
           (d.rows.length ? '<table class="t"><thead><tr><th>Dokumen</th><th>Pihak</th><th>Jatuh tempo</th><th class="num">Lewat tempo</th><th class="num">Sisa tagihan</th></tr></thead><tbody>' + d.rows.map(function (r) { return '<tr class="click" data-age-doc="' + esc(r.type + '|' + r.id) + '"><td>' + esc(r.no) + '<div class="small muted">' + fdate(r.date) + '</div></td><td>' + esc(r.party || '—') + '</td><td>' + (r.dueDate ? fdate(r.dueDate) : 'Belum ditetapkan') + '</td><td class="num">' + (r.overdueDays ? r.overdueDays + ' hari' : '—') + '</td><td class="num">' + rp(r.outstanding) + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="empty">Tidak ada tagihan terbuka.</div>');
         if (d.pagination && d.rows.length) $('#ageBody', el).insertAdjacentHTML('beforeend', pager(d.pagination, function (number) { pageNumber = number; render(); }));
-        $('[data-age-doc]', el).forEach(function (row) { row.tabIndex = 0; row.setAttribute('aria-label', 'Buka ' + row.textContent.trim()); row.onclick = function () { var key = row.dataset.ageDoc.split('|'); openDocDetail(key[0], key[1]); }; row.onkeydown = function (e) { if (e.key === 'Enter') row.click(); }; });
+        $$('[data-age-doc]', el).forEach(function (row) { row.tabIndex = 0; row.setAttribute('aria-label', 'Buka ' + row.textContent.trim()); row.onclick = function () { var key = row.dataset.ageDoc.split('|'); openDocDetail(key[0], key[1]); }; row.onkeydown = function (e) { if (e.key === 'Enter') row.click(); }; });
       }).catch(function (e) { if (el.isConnected && current === request) $('#ageBody', el).innerHTML = errorBox(e, render); });
     }
     render();
@@ -3902,7 +4069,7 @@ var BRAND_MARK = 'data:image/webp;base64,UklGRhgOAABXRUJQVlA4WAoAAAAwAAAAXwAAXwA
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
         if (!v || !v.v || v.v === window.MFAS_BUILD) return;
         // Jangan ganggu pengguna yang sedang mengisi form.
-        if (page || $('#overlay').innerHTML || document.querySelector('.dialog')) { setTimeout(checkUpdate, 30000); return; }
+        if (page || $('#overlay').dataset.busy || $('#overlay').innerHTML || document.querySelector('.dialog') || $('#opFields') || $('#brCsv')) { setTimeout(checkUpdate, 30000); return; }
         toast('Memperbarui aplikasi ke versi terbaru…', 'ok');
         setTimeout(function () { location.reload(); }, 800);
       }).catch(function () {});
